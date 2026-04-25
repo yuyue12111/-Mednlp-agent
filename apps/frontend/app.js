@@ -22,6 +22,16 @@ const preprocessBody = document.getElementById("preprocessBody");
 const preprocessMeta = document.getElementById("preprocessMeta");
 const reviewSummary = document.getElementById("reviewSummary");
 const agentTraceBody = document.getElementById("agentTraceBody");
+const batchClinicalQuery = document.getElementById("batchClinicalQuery");
+const batchGenerationMode = document.getElementById("batchGenerationMode");
+const batchText = document.getElementById("batchText");
+const loadBatchExampleBtn = document.getElementById("loadBatchExampleBtn");
+const batchScreenBtn = document.getElementById("batchScreenBtn");
+const batchStatus = document.getElementById("batchStatus");
+const batchOutputBadge = document.getElementById("batchOutputBadge");
+const batchSummary = document.getElementById("batchSummary");
+const candidateList = document.getElementById("candidateList");
+const candidateDetail = document.getElementById("candidateDetail");
 
 const QUERY_TYPE_LABELS = {
     age: "年龄筛选",
@@ -38,7 +48,37 @@ const state = {
     currentCode: "",
     currentMetadata: null,
     currentPreprocessResult: null,
+    batchResult: null,
+    selectedCandidateId: null,
 };
+
+const BATCH_EXAMPLE_TEXT = `P001 患者A
+主诉：患者因呕血3小时急诊入院。
+既往史：患者有高血压病史10年，否认糖尿病病史。
+个人史：患者吸烟30年，每日吸烟20支。
+诊断：肝硬化合并食管胃底静脉曲张破裂出血。
+手术史：患者5年前因胆囊结石行腹腔镜胆囊切除术。
+
+P002 患者B
+主诉：在例行体检中发现肝脏存在包块。
+现病史：患者无腹痛腹胀，无恶心呕吐。
+既往史：患者有2型糖尿病病史5年。
+个人史：患者不吸烟，也不饮酒。
+诊断：肝脏占位性质待查，2型糖尿病。
+
+P003 患者C
+主诉：患者因间断性肉眼血尿1月余入院。
+既往史：患者有长期饮酒史，每日饮白酒约100ml。
+个人史：患者吸烟20年，每日吸烟10支。
+诊断：膀胱肿瘤，肌层浸润性膀胱尿路上皮癌。
+手术史：患者10年前曾行痔疮手术。无其他手术史。
+
+P004 患者D
+主诉：患者因胸闷胸痛2小时急诊入院。
+既往史：患者有冠心病病史5年，4年前曾行冠状动脉支架植入术。
+个人史：患者曾吸烟30年，戒烟5年。
+治疗史：患者3年前因肺癌接受放疗治疗。
+诊断：急性心肌梗死，冠心病。`;
 
 function showToast(type, message) {
     const toast = document.createElement("div");
@@ -334,6 +374,146 @@ function renderBundleResult(bundle, summary = {}) {
         .join("");
 }
 
+function updateBatchSummary(summary = {}, generationMode = "-") {
+    batchSummary.innerHTML = `
+        <article class="summary-card dark">
+            <span class="summary-label light">候选患者</span>
+            <strong class="summary-value light">${escapeHtml(String(summary.total_patients ?? "-"))}</strong>
+        </article>
+        <article class="summary-card dark">
+            <span class="summary-label light">命中人数</span>
+            <strong class="summary-value light">${escapeHtml(String(summary.matched_patients ?? "-"))}</strong>
+        </article>
+        <article class="summary-card dark">
+            <span class="summary-label light">生成模式</span>
+            <strong class="summary-value light">${escapeHtml(generationMode || "-")}</strong>
+        </article>
+    `;
+}
+
+function renderCandidateDetail(candidate) {
+    if (!candidate) {
+        candidateDetail.innerHTML = '<div class="empty-note dark">选择候选人后，这里会展示匹配证据和 FHIR Bundle。</div>';
+        return;
+    }
+
+    const evidenceHtml = (candidate.evidence || [])
+        .map((item, index) => `
+            <article class="candidate-evidence">
+                <strong>证据 ${index + 1} · ${escapeHtml(item.topic || item.resource_type || "匹配资源")}</strong>
+                <p>${escapeHtml(item.text || "无证据文本")}</p>
+                <p>原因：${escapeHtml(item.reason || "无")}</p>
+                <p>值：${escapeHtml(String(item.value ?? "无"))}</p>
+            </article>
+        `)
+        .join("");
+
+    candidateDetail.innerHTML = `
+        <article class="candidate-evidence">
+            <strong>${escapeHtml(candidate.patient_id)} · ${escapeHtml(candidate.patient_name || "候选患者")}</strong>
+            <p>匹配资源数：${escapeHtml(String(candidate.positive_matches || 0))}</p>
+        </article>
+        ${evidenceHtml || '<div class="empty-note dark">没有可展示的匹配证据。</div>'}
+        <pre class="candidate-json">${escapeHtml(JSON.stringify(candidate.bundle || {}, null, 2))}</pre>
+    `;
+}
+
+function renderBatchResult(payload) {
+    state.batchResult = payload;
+    const candidates = payload.candidates || [];
+    updateBatchSummary(payload.summary || {}, payload.generation_mode || "-");
+    batchOutputBadge.textContent = `完成 · 命中 ${payload.summary?.matched_patients ?? 0} 名`;
+
+    if (!candidates.length) {
+        candidateList.innerHTML = '<div class="empty-note dark">没有筛选出符合条件的候选人。</div>';
+        renderCandidateDetail(null);
+        return;
+    }
+
+    state.selectedCandidateId = candidates[0].patient_id;
+    candidateList.innerHTML = candidates
+        .map((candidate) => `
+            <button class="candidate-card ${candidate.patient_id === state.selectedCandidateId ? "active" : ""}" type="button" data-patient-id="${escapeHtml(candidate.patient_id)}">
+                <strong>${escapeHtml(candidate.patient_id)} · ${escapeHtml(candidate.patient_name || "候选患者")}</strong>
+                <span>匹配 ${escapeHtml(String(candidate.positive_matches || 0))} 条证据 / 资源 ${escapeHtml(String(candidate.total_resources || 0))}</span>
+                <span>${escapeHtml(candidate.evidence?.[0]?.text || "点击查看详情")}</span>
+            </button>
+        `)
+        .join("");
+
+    candidateList.querySelectorAll("[data-patient-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.selectedCandidateId = button.dataset.patientId;
+            candidateList.querySelectorAll(".candidate-card").forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+            renderCandidateDetail(candidates.find((candidate) => candidate.patient_id === state.selectedCandidateId));
+        });
+    });
+
+    renderCandidateDetail(candidates[0]);
+}
+
+function loadBatchExample() {
+    batchClinicalQuery.value = "肛门手术患者";
+    batchText.value = BATCH_EXAMPLE_TEXT;
+    batchStatus.textContent = "批量示例已载入";
+    batchOutputBadge.textContent = "等待筛选";
+    updateBatchSummary();
+    candidateList.innerHTML = '<div class="empty-note dark">筛选后这里会展示符合条件的候选人。</div>';
+    candidateDetail.innerHTML = '<div class="empty-note dark">选择候选人后，这里会展示匹配证据和 FHIR Bundle。</div>';
+    showToast("info", "已加载 4 名候选患者的批量示例。");
+}
+
+async function screenBatchCandidates() {
+    const clinicalQuery = batchClinicalQuery.value.trim();
+    const rawBatchText = batchText.value.trim();
+
+    if (!clinicalQuery) {
+        showToast("error", "请输入批量筛选条件。");
+        return;
+    }
+    if (!rawBatchText) {
+        showToast("error", "请输入或加载多患者病历文本。");
+        return;
+    }
+
+    batchStatus.textContent = "筛选中";
+    batchOutputBadge.textContent = "批量执行中";
+    candidateList.innerHTML = '<div class="empty-note dark">正在生成代码并筛选候选人...</div>';
+    candidateDetail.innerHTML = '<div class="empty-note dark">等待批量筛选结果...</div>';
+    setButtonLoading(batchScreenBtn, "筛选中...");
+
+    try {
+        const payload = await requestJson(`${API_BASE}/api/batch-screen-candidates`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                clinical_query: clinicalQuery,
+                raw_batch_text: rawBatchText,
+                mode: batchGenerationMode?.value || "auto",
+            }),
+        });
+
+        if (!payload.success) {
+            throw new Error(payload.error || "批量筛选失败");
+        }
+
+        batchStatus.textContent = "筛选完成";
+        renderBatchResult(payload);
+        showToast("success", payload.message || "批量筛选完成。");
+    } catch (error) {
+        batchStatus.textContent = "筛选失败";
+        batchOutputBadge.textContent = "筛选失败";
+        candidateList.innerHTML = `<div class="empty-note dark">${escapeHtml(error.message || "批量筛选失败")}</div>`;
+        candidateDetail.innerHTML = '<div class="empty-note dark">没有可展示的FHIR详情。</div>';
+        showToast("error", error.message || "批量筛选失败");
+    } finally {
+        resetButton(batchScreenBtn);
+    }
+}
+
 async function requestJson(url, options = {}) {
     const response = await fetch(url, options);
     let payload = null;
@@ -542,6 +722,11 @@ function initPage() {
     exampleSelect.addEventListener("change", () => fillExample(exampleSelect.value, { shouldToast: false }));
     generateBtn.addEventListener("click", generateCode);
     executeBtn.addEventListener("click", executeCode);
+    loadBatchExampleBtn?.addEventListener("click", loadBatchExample);
+    batchScreenBtn?.addEventListener("click", screenBatchCandidates);
+    if (batchText && !batchText.value.trim()) {
+        batchText.value = BATCH_EXAMPLE_TEXT;
+    }
 
     bindScrollButtons();
     checkBackend();

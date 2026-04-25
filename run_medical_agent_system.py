@@ -27,6 +27,8 @@ def maybe_relaunch_with_venv() -> None:
 
     env = os.environ.copy()
     env["MEDNLP_ALREADY_RELAUNCHED"] = "1"
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     result = subprocess.run([str(target_python), __file__, *sys.argv[1:]], env=env)
     raise SystemExit(result.returncode)
 

@@ -47,9 +47,14 @@ def start_backend() -> subprocess.Popen[str] | None:
     if not BACKEND_APP.exists():
         raise FileNotFoundError(f"未找到后端入口: {BACKEND_APP}")
 
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+
     process = subprocess.Popen(
         [sys.executable, str(BACKEND_APP)],
         cwd=str(BACKEND_DIR),
+        env=env,
     )
 
     if wait_for_backend():

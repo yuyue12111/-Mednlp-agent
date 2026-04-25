@@ -10,6 +10,8 @@ from flask_cors import CORS
 
 from agent_config import load_agent_config
 from agent_generator import AgentCodeGenerator
+from batch_preprocessor import BatchTextPreprocessor
+from batch_screener import BatchCandidateScreener
 from code_executor import CodeExecutor
 from code_generator import CodeGenerator
 from query_parser import NLPProcessor
@@ -25,10 +27,88 @@ def create_app() -> Flask:
     project_root = Path(__file__).resolve().parents[2]
     agent_config = load_agent_config()
     preprocessor = TextPreprocessor()
+    batch_preprocessor = BatchTextPreprocessor(preprocessor)
     nlp_processor = NLPProcessor()
     code_generator = CodeGenerator()
     code_executor = CodeExecutor()
     agent_generator = AgentCodeGenerator(project_root, agent_config, code_executor)
+    batch_screener = BatchCandidateScreener(code_executor)
+
+    def generate_code_payload(
+        clinical_query: str,
+        mode: str,
+        case_reports=None,
+        patient_id: str = "P001",
+        problem_type=None,
+    ):
+        parsed = nlp_processor.parse_clinical_query(clinical_query)
+        query_type = parsed["type"]
+        condition = parsed["condition"]
+
+        if problem_type and problem_type != "auto":
+            query_type = problem_type
+            parsed = {**parsed, "type": query_type}
+
+        generation_mode = mode
+        generation_trace = []
+        retrieved_examples = []
+        repair_rounds = 0
+        agent_error = None
+        case_reports = case_reports or []
+
+        should_use_agent = mode == "agent" or (mode == "auto" and agent_config.has_api_key)
+        if should_use_agent:
+            try:
+                agent_result = agent_generator.generate(
+                    clinical_query,
+                    parsed,
+                    case_reports=case_reports,
+                    patient_id=patient_id,
+                    execute_for_validation=bool(case_reports),
+                )
+                code = agent_result["code"]
+                generation_mode = "agent"
+                generation_trace = agent_result["generation_trace"]
+                retrieved_examples = agent_result["retrieved_examples"]
+                repair_rounds = agent_result["repair_rounds"]
+            except Exception as exc:
+                agent_error = str(exc)
+                if mode == "agent":
+                    raise RuntimeError(f"Agent代码生成失败: {agent_error}") from exc
+                code = code_generator.generate_code(query_type, condition)
+                generation_mode = "template"
+                generation_trace = [{
+                    "step": "auto_fallback",
+                    "status": "warning",
+                    "message": f"Agent不可用，已回退模板生成: {agent_error}",
+                }]
+        else:
+            code = code_generator.generate_code(query_type, condition)
+            generation_mode = "template"
+            if mode == "auto" and not agent_config.has_api_key:
+                generation_trace = [{
+                    "step": "auto_fallback",
+                    "status": "warning",
+                    "message": "未配置 DEEPSEEK_API_KEY，已使用模板生成",
+                }]
+            else:
+                generation_trace = [{
+                    "step": "template_generation",
+                    "status": "success",
+                    "message": "已使用本地模板生成代码",
+                }]
+
+        return {
+            "code": code,
+            "generation_mode": generation_mode,
+            "generation_trace": generation_trace,
+            "retrieved_examples": retrieved_examples,
+            "repair_rounds": repair_rounds,
+            "agent_error": agent_error,
+            "parsed": parsed,
+            "query_type": query_type,
+            "condition": condition,
+        }
 
     @app.route("/")
     def index():
@@ -40,6 +120,8 @@ def create_app() -> Flask:
                 "/api/health": "健康检查",
                 "/api/generate-code": "生成NLP代码",
                 "/api/agent-generate-and-run": "Agent生成并执行代码",
+                "/api/batch-preprocess": "批量预处理候选患者文本",
+                "/api/batch-screen-candidates": "批量筛选候选患者",
                 "/api/execute-code": "执行代码",
                 "/api/preprocess": "预处理非结构化文本",
                 "/api/test-examples": "测试示例",
@@ -83,6 +165,28 @@ def create_app() -> Flask:
                 "success": False,
             }), 500
 
+    @app.route("/api/batch-preprocess", methods=["POST"])
+    def batch_preprocess_text():
+        try:
+            data = request.get_json() or {}
+            raw_batch_text = data.get("raw_batch_text", "").strip()
+
+            if not raw_batch_text:
+                return jsonify({"error": "批量病历文本不能为空", "success": False}), 400
+
+            patients = batch_preprocessor.preprocess_batch(raw_batch_text)
+            return jsonify({
+                "success": True,
+                "patients": patients,
+                "count": len(patients),
+                "message": f"成功解析 {len(patients)} 名候选患者",
+            })
+        except Exception as exc:
+            return jsonify({
+                "error": f"批量预处理失败: {exc}",
+                "success": False,
+            }), 500
+
     @app.route("/api/generate-code", methods=["POST"])
     def generate_code():
         try:
@@ -98,88 +202,24 @@ def create_app() -> Flask:
             if mode not in {"agent", "template", "auto"}:
                 return jsonify({"error": "mode 必须是 agent、template 或 auto", "success": False}), 400
 
-            parsed = nlp_processor.parse_clinical_query(clinical_query)
-            query_type = parsed["type"]
-            condition = parsed["condition"]
-
-            if problem_type and problem_type != "auto":
-                query_type = problem_type
-                parsed = {**parsed, "type": query_type}
-
-            generation_mode = mode
-            generation_trace = []
-            retrieved_examples = []
-            repair_rounds = 0
-            agent_error = None
-
-            should_use_agent = mode == "agent" or (mode == "auto" and agent_config.has_api_key)
-            if should_use_agent:
-                try:
-                    agent_result = agent_generator.generate(
-                        clinical_query,
-                        parsed,
-                        case_reports=case_reports,
-                        patient_id=patient_id,
-                        execute_for_validation=bool(case_reports),
-                    )
-                    code = agent_result["code"]
-                    generation_mode = "agent"
-                    generation_trace = agent_result["generation_trace"]
-                    retrieved_examples = agent_result["retrieved_examples"]
-                    repair_rounds = agent_result["repair_rounds"]
-                except Exception as exc:
-                    agent_error = str(exc)
-                    if mode == "agent":
-                        return jsonify({
-                            "error": f"Agent代码生成失败: {agent_error}",
-                            "success": False,
-                            "generation_mode": "agent",
-                            "generation_trace": [{
-                                "step": "agent_generation",
-                                "status": "failed",
-                                "message": agent_error,
-                            }],
-                        }), 500
-                    code = code_generator.generate_code(query_type, condition)
-                    generation_mode = "template"
-                    generation_trace = [{
-                        "step": "auto_fallback",
-                        "status": "warning",
-                        "message": f"Agent不可用，已回退模板生成: {agent_error}",
-                    }]
-            else:
-                code = code_generator.generate_code(query_type, condition)
-                generation_mode = "template"
-                if mode == "auto" and not agent_config.has_api_key:
-                    generation_trace = [{
-                        "step": "auto_fallback",
-                        "status": "warning",
-                        "message": "未配置 DEEPSEEK_API_KEY，已使用模板生成",
-                    }]
-                else:
-                    generation_trace = [{
-                        "step": "template_generation",
-                        "status": "success",
-                        "message": "已使用本地模板生成代码",
-                    }]
-
+            generated = generate_code_payload(clinical_query, mode, case_reports, patient_id, problem_type)
             code_id = str(uuid.uuid4())
 
             return jsonify({
                 "success": True,
                 "code_id": code_id,
-                "code": code,
-                "generation_mode": generation_mode,
-                "generation_trace": generation_trace,
-                "retrieved_examples": retrieved_examples,
-                "repair_rounds": repair_rounds,
+                "code": generated["code"],
+                "generation_mode": generated["generation_mode"],
+                "generation_trace": generated["generation_trace"],
+                "retrieved_examples": generated["retrieved_examples"],
+                "repair_rounds": generated["repair_rounds"],
                 "metadata": {
-                    "query_type": query_type,
-                    "condition": condition,
+                    "query_type": generated["query_type"],
+                    "condition": generated["condition"],
                     "clinical_query": clinical_query,
                     "generated_at": datetime.now().isoformat(),
-                    "code_lines": len(code.split("\n")),
-                    "agent_error": agent_error,
+                    "code_lines": len(generated["code"].split("\n")),
+                    "agent_error": generated["agent_error"],
                 },
                 "message": "代码生成成功",
             })
@@ -261,6 +301,70 @@ def create_app() -> Flask:
         except Exception as exc:
             return jsonify({
                 "error": f"Agent生成执行失败: {exc}",
+                "success": False,
+            }), 500
+
+    @app.route("/api/batch-screen-candidates", methods=["POST"])
+    def batch_screen_candidates():
+        try:
+            data = request.get_json() or {}
+            clinical_query = data.get("clinical_query", "").strip()
+            raw_batch_text = data.get("raw_batch_text", "").strip()
+            mode = (data.get("mode") or "auto").strip().lower()
+            problem_type = data.get("problem_type")
+
+            if not clinical_query:
+                return jsonify({"error": "筛选条件不能为空", "success": False}), 400
+            if not raw_batch_text:
+                return jsonify({"error": "批量病历文本不能为空", "success": False}), 400
+            if mode not in {"agent", "template", "auto"}:
+                return jsonify({"error": "mode 必须是 agent、template 或 auto", "success": False}), 400
+
+            patients = batch_preprocessor.preprocess_batch(raw_batch_text)
+            if not patients:
+                return jsonify({"error": "没有解析到候选患者", "success": False}), 400
+
+            validation_reports = patients[0]["case_reports"] if patients else []
+            generated = generate_code_payload(
+                clinical_query,
+                mode,
+                validation_reports,
+                patients[0]["patient_id"],
+                problem_type,
+            )
+            screening = batch_screener.screen(generated["code"], patients)
+
+            return jsonify({
+                "success": True,
+                "clinical_query": clinical_query,
+                "generation_mode": generated["generation_mode"],
+                "generation_trace": generated["generation_trace"],
+                "retrieved_examples": generated["retrieved_examples"],
+                "repair_rounds": generated["repair_rounds"],
+                "code": generated["code"],
+                "metadata": {
+                    "query_type": generated["query_type"],
+                    "condition": generated["condition"],
+                    "clinical_query": clinical_query,
+                    "generated_at": datetime.now().isoformat(),
+                    "code_lines": len(generated["code"].split("\n")),
+                    "agent_error": generated["agent_error"],
+                },
+                "patients": patients,
+                "candidates": screening["candidates"],
+                "patient_results": screening["patient_results"],
+                "summary": {
+                    "total_patients": screening["total_patients"],
+                    "matched_patients": screening["matched_patients"],
+                    "failed_patients": len([
+                        item for item in screening["patient_results"] if not item.get("success")
+                    ]),
+                },
+                "message": f"完成 {screening['total_patients']} 名候选患者筛选，命中 {screening['matched_patients']} 名",
+            })
+        except Exception as exc:
+            return jsonify({
+                "error": f"批量筛选失败: {exc}",
                 "success": False,
             }), 500
 

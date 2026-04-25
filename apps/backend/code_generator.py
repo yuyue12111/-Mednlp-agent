@@ -71,14 +71,18 @@ class CodeGenerator:
 
         if query_type == "surgery":
             surgery_type = condition.get("surgery_type", "手术")
-            keywords = [surgery_type, "手术", "切除术", "术后"]
-            if surgery_type in {"放疗", "化疗"}:
-                keywords.append(surgery_type)
+            if surgery_type == "肛门手术":
+                keywords = ["肛门", "肛瘘", "肛周", "痔", "痔疮", "直肠"]
+            elif surgery_type in {"放疗", "化疗"}:
+                keywords = [surgery_type]
+            else:
+                keywords = [surgery_type, "手术", "切除术", "术后"]
             return {
                 "query_type": "surgery",
                 "display_name": "手术筛选",
                 "condition": {"surgery_type": surgery_type},
                 "keywords": keywords,
+                "generic_surgery_keywords": ["手术", "切除术", "术后", "治疗"],
                 "example_reports": [
                     {"text": "患者既往行肛门瘘管切除术。", "timestamp": "2023-10-15T08:30:00", "topic": "手术史"},
                     {"text": "患者5年前行胆囊切除术。", "timestamp": "2023-10-15T09:00:00", "topic": "手术史"},
@@ -233,8 +237,14 @@ class FHIRResourceBundleGenerator:
 
         if query_type == "surgery":
             keywords = self.config.get("keywords", [])
-            matched = self._contains_any(text, keywords)
-            return matched, None, f"手术关键词={','.join(keywords)}"
+            surgery_type = condition.get("surgery_type", "手术")
+            if surgery_type == "手术":
+                matched = self._contains_any(text, keywords)
+            else:
+                mentions_specific = self._contains_any(text, keywords)
+                mentions_surgery = self._contains_any(text, self.config.get("generic_surgery_keywords", []))
+                matched = mentions_specific and mentions_surgery
+            return matched, None, f"手术类型={surgery_type}, 关键词={','.join(keywords)}"
 
         if query_type == "symptom":
             keywords = self.config.get("keywords", [])
