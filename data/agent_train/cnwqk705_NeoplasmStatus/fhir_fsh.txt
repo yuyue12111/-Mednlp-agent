@@ -1,0 +1,39 @@
+// CodeSystem for tumor diameter code
+CodeSystem: Cnwqk705TumorDiameterCodeCS
+Id: cnwqk705-tumor-diameter-code-cs
+Title: "Tumor Diameter Code System"
+Description: "Code system for tumor diameter measurement."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk705-TumorDiameterCodeCS"
+* ^content = #complete
+* #tumor-diameter "肿瘤直径" "Tumor diameter"
+
+// ValueSet for tumor diameter code
+ValueSet: Cnwqk705TumorDiameterCodeVS
+Id: cnwqk705-tumor-diameter-code-vs
+Title: "Tumor Diameter Code Value Set"
+Description: "Value set for tumor diameter code."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk705-TumorDiameterCodeVS"
+* include codes from system Cnwqk705TumorDiameterCodeCS
+
+// ValueSet for unit (cm)
+ValueSet: Cnwqk705TumorDiameterUnitVS
+Id: cnwqk705-tumor-diameter-unit-vs
+Title: "Tumor Diameter Unit Value Set"
+Description: "Value set for tumor diameter unit, only cm."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk705-TumorDiameterUnitVS"
+* include codes from system http://unitsofmeasure.org where code = "cm"
+
+// Profile for Observation
+Profile: Cnwqk705TumorDiameterProfile
+Parent: Observation
+Id: cnwqk705-tumor-diameter-profile
+Title: "Tumor Diameter Profile"
+Description: "Profile for tumor diameter observation."
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk705-TumorDiameterProfile"
+* status 1..1
+* code from Cnwqk705TumorDiameterCodeVS
+* code.text = "肿瘤直径"
+* valueQuantity 1..1
+* valueQuantity.value 1..1
+* valueQuantity.code from Cnwqk705TumorDiameterUnitVS
+* valueQuantity.system = "http://unitsofmeasure.org"

@@ -1,0 +1,80 @@
+// CodeSystem for Yes/No values
+CodeSystem: Cnwqk715YesNoCS
+Id: cnwqk715-yes-no-cs
+Title: "Yes/No CodeSystem for cnwqk715"
+Description: "CodeSystem for yes/no values in Chinese."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk715-YesNoCS"
+* ^name = "Cnwqk715YesNoCS"
+* ^status = #active
+* ^content = #complete
+* #yes "是"
+* #no "否"
+
+// ValueSet for Yes/No
+ValueSet: Cnwqk715YesNoVS
+Id: cnwqk715-yes-no-vs
+Title: "Yes/No ValueSet for cnwqk715"
+Description: "ValueSet for yes/no values in Chinese."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk715-YesNoVS"
+* ^name = "Cnwqk715YesNoVS"
+* ^status = #active
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk715-YesNoCS
+
+// CodeSystem for infiltration sites
+CodeSystem: Cnwqk715InfiltrationSiteCS
+Id: cnwqk715-infiltration-site-cs
+Title: "Infiltration Site CodeSystem for cnwqk715"
+Description: "CodeSystem for infiltration sites in Chinese."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk715-InfiltrationSiteCS"
+* ^name = "Cnwqk715InfiltrationSiteCS"
+* ^status = #active
+* ^content = #complete
+* #inferior_vena_cava "下腔静脉侵及"
+* #portal_vein "门静脉侵及"
+
+// ValueSet for infiltration sites
+ValueSet: Cnwqk715InfiltrationSiteVS
+Id: cnwqk715-infiltration-site-vs
+Title: "Infiltration Site ValueSet for cnwqk715"
+Description: "ValueSet for infiltration sites in Chinese."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk715-InfiltrationSiteVS"
+* ^name = "Cnwqk715InfiltrationSiteVS"
+* ^status = #active
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk715-InfiltrationSiteCS
+
+// CodeSystem for observation types
+CodeSystem: Cnwqk715ObservationCS
+Id: cnwqk715-observation-cs
+Title: "Observation CodeSystem for cnwqk715"
+Description: "CodeSystem for observation types in Chinese."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk715-ObservationCS"
+* ^name = "Cnwqk715ObservationCS"
+* ^status = #active
+* ^content = #complete
+* #neoplasm_infiltration_status "肿瘤侵及状态"
+
+// ValueSet for observation types
+ValueSet: Cnwqk715ObservationVS
+Id: cnwqk715-observation-vs
+Title: "Observation ValueSet for cnwqk715"
+Description: "ValueSet for observation types in Chinese."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk715-ObservationVS"
+* ^name = "Cnwqk715ObservationVS"
+* ^status = #active
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk715-ObservationCS
+
+// Profile for Neoplasm Status
+Profile: Cnwqk715NeoplasmStatus
+Id: cnwqk715-neoplasm-status
+Parent: Observation
+Title: "Neoplasm Status Profile for cnwqk715"
+Description: "Profile for recording neoplasm infiltration status."
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk715-NeoplasmStatus"
+* ^status = #active
+* code 1..1 MS
+* code from Cnwqk715ObservationVS (required)
+* code = Cnwqk715ObservationCS#neoplasm_infiltration_status "肿瘤侵及状态"
+* component 0..* MS
+* component.code from Cnwqk715InfiltrationSiteVS (required)
+* component.valueCodeableConcept 1..1 MS
+* component.valueCodeableConcept from Cnwqk715YesNoVS (required)

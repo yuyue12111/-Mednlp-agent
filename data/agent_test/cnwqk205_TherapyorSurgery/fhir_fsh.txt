@@ -1,0 +1,119 @@
+// 麻醉方式编码系统
+CodeSystem: Cnwqk205AnesthesiaMethodCS
+Id: cnwqk205-anesthesia-method-cs
+Title: "麻醉方式编码系统"
+Description: "手术麻醉方式分类系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk205-anesthesia-method-cs"
+* ^caseSensitive = true
+* #GA "全身麻醉" "患者完全失去意识和痛觉的麻醉方式"
+* #RA "局部麻醉" "仅麻醉手术部位的麻醉方式"
+* #SA "椎管内麻醉" "包括硬膜外麻醉和蛛网膜下腔麻醉"
+* #MAC "监护麻醉" "在局部麻醉基础上加用镇静和镇痛药物"
+
+// 麻醉方式值集
+ValueSet: Cnwqk205AnesthesiaMethodVS
+Id: cnwqk205-anesthesia-method-vs
+Title: "麻醉方式值集"
+Description: "手术中使用的麻醉方法值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk205-anesthesia-method-vs"
+* include codes from system Cnwqk205AnesthesiaMethodCS
+
+// 麻醉深度编码系统
+CodeSystem: Cnwqk205AnesthesiaDepthCS
+Id: cnwqk205-anesthesia-depth-cs
+Title: "麻醉深度编码系统"
+Description: "麻醉深度分级系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk205-anesthesia-depth-cs"
+* ^caseSensitive = true
+* #minimal "最小镇静" "患者对言语指令反应正常"
+* #moderate "中度镇静" "患者对言语指令有目的性反应"
+* #deep "深度镇静" "患者无法轻易唤醒，但对疼痛刺激有目的性反应"
+* #GA "全身麻醉" "患者无意识，对疼痛刺激无反应"
+
+// 麻醉深度值集
+ValueSet: Cnwqk205AnesthesiaDepthVS
+Id: cnwqk205-anesthesia-depth-vs
+Title: "麻醉深度值集"
+Description: "手术中麻醉深度分级值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk205-anesthesia-depth-vs"
+* include codes from system Cnwqk205AnesthesiaDepthCS
+
+// 胸部手术编码系统
+CodeSystem: Cnwqk205ThoracicSurgeryCS
+Id: cnwqk205-thoracic-surgery-cs
+Title: "胸部手术编码系统"
+Description: "胸部手术类型分类系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk205-thoracic-surgery-cs"
+* ^caseSensitive = true
+* #pulmonary "肺部手术" "包括肺叶切除、肺段切除等"
+* #cardiac "心脏手术" "包括冠脉搭桥、瓣膜置换等"
+* #esophageal "食管手术" "包括食管切除、重建等"
+* #mediastinal "纵隔手术" "纵隔肿瘤切除等"
+* #chestwall "胸壁手术" "胸壁重建、肿瘤切除等"
+
+// 胸部手术值集
+ValueSet: Cnwqk205ThoracicSurgeryVS
+Id: cnwqk205-thoracic-surgery-vs
+Title: "胸部手术值集"
+Description: "胸部手术类型值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk205-thoracic-surgery-vs"
+* include codes from system Cnwqk205ThoracicSurgeryCS
+
+// 手术部位编码系统
+CodeSystem: Cnwqk205BodySiteCS
+Id: cnwqk205-body-site-cs
+Title: "手术部位编码系统"
+Description: "手术涉及的身体部位分类系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk205-body-site-cs"
+* ^caseSensitive = true
+* #chest "胸部" "整个胸部区域"
+* #lung-right "右肺" "右侧肺部"
+* #lung-left "左肺" "左侧肺部"
+* #heart "心脏" "心脏器官"
+* #esophagus "食管" "食管器官"
+
+// 身体部位值集
+ValueSet: Cnwqk205BodySiteVS
+Id: cnwqk205-body-site-vs
+Title: "身体部位值集"
+Description: "手术涉及的身体部位值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk205-body-site-vs"
+* include codes from system Cnwqk205BodySiteCS
+
+// 麻醉方式扩展
+Extension: AnesthesiaMethodExtension
+Id:        anesthesia-method
+Title:     "麻醉方式"
+Description: "记录手术中使用的麻醉方法"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/anesthesia-method"
+* value[x] only CodeableConcept
+* valueCodeableConcept from Cnwqk205AnesthesiaMethodVS (required)
+
+// 麻醉深度扩展
+Extension: AnesthesiaDepthExtension
+Id:        anesthesia-depth
+Title:     "麻醉深度"
+Description: "记录手术中的麻醉深度分级"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/anesthesia-depth"
+* value[x] only CodeableConcept
+* valueCodeableConcept from Cnwqk205AnesthesiaDepthVS (required)
+
+// 胸部手术Profile
+Profile:  Cnwqk205ThoracicSurgery
+Parent:   Procedure
+Id:       cnwqk205-thoracic-surgery
+Title:    "胸部手术Profile"
+Description: "择期全麻下胸部手术病人的Profile"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk205-thoracic-surgery"
+
+* status = #planned (exactly)  // 择期手术状态
+* code from Cnwqk205ThoracicSurgeryVS (required)  // 必须指定胸部手术类型
+* bodySite from Cnwqk205BodySiteVS (required)  // 必须指定手术部位
+
+// 麻醉相关扩展
+* extension contains 
+    AnesthesiaMethodExtension named anesthesiaMethod 1..1 and 
+    AnesthesiaDepthExtension named anesthesiaDepth 1..1
+
+* extension[anesthesiaMethod].valueCodeableConcept from Cnwqk205AnesthesiaMethodVS (required)
+* extension[anesthesiaDepth].valueCodeableConcept from Cnwqk205AnesthesiaDepthVS (required)

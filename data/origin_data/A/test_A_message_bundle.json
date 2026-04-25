@@ -1,0 +1,435 @@
+{
+  "resourceType": "Bundle",
+  "type": "message",
+  "total": 17,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "MessageHeader",
+        "id": "6570e89a-bc45-4006-a787-96ce8914a676",
+        "text": {
+          "status": "generated",
+          "div": "<div>This message is a request for the execution of the NLP codes and the evaluaion.</div>"
+        },
+        "eventCoding": {
+          "system": "chip2025.cn.medcodegpt.www",
+          "code": "library-publish",
+          "display": "library-publish"
+        },
+        "source": {
+          "name": "ChooView",
+          "software": "CNWQK",
+          "version": "1.0"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "0f172a43-dcae-4fa2-b33b-d58df192b426",
+        "name": "cnwqk485",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk485"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "9b133c39-1025-44a4-bf2c-196d9e6a745e",
+        "name": "cnwqk895",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk895"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "3a9943c0-1a8d-4507-9f0b-0d9c25a2dd54",
+        "name": "cnwqk615",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk615"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "feaec8b0-9194-497d-9383-34a20e2461a1",
+        "name": "cnwqk265",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk265"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "f7f5e5b3-342e-44c8-9e2c-86532cbcb950",
+        "name": "cnwqk635",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk635"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "5edd1139-9432-4f66-bb6b-10d63883bf3b",
+        "name": "cnwqk675",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk675"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "5d771a76-05d3-4867-bb26-5d3976d833af",
+        "name": "cnwqk735",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk735"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "8eea9c5b-6232-4851-af18-6252f3a82f24",
+        "name": "cnwqk745",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk745"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "6b52f28a-e86d-4469-8b1f-60d8d6777350",
+        "name": "cnwqk755",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk755"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "3ee1d0f1-89e8-4610-ba27-94757f2b69f4",
+        "name": "cnwqk855",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk855"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "3f764110-4163-4f2e-bda5-50aec0ba1931",
+        "name": "cnwqk835",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk835"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "60ee8ca5-dffd-4503-a585-459da58f1880",
+        "name": "cnwqk875",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk875"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "c1fbfb4c-4952-4556-beb1-532249ad2c63",
+        "name": "cnwqk805",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk805"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "3b2115b9-96d0-4691-bec2-3d2ff2c17289",
+        "name": "cnwqk565",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk565"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "a38f7e4b-0c5b-4883-b538-0eadabda8adf",
+        "name": "cnwqk555",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk555"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "9e14b5f5-696a-4753-93e3-f60852941178",
+        "name": "cnwqk185",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk185"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "0545cf58-2fd2-4d79-9f96-41d85949c9f5",
+        "name": "cnwqk165",
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/library-type",
+              "code": "logic-library",
+              "display": "Logic Library"
+            }
+          ]
+        },
+        "content": [
+          {
+            "contentType": "text/x-python",
+            "data": "",
+            "title": "cnwqk165"
+          }
+        ]
+      }
+    }
+  ]
+}

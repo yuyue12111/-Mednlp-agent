@@ -1,0 +1,40 @@
+// CodeSystem定义：包含PCI手术代码的本地副本
+CodeSystem: Cnwqk605PCICodeSystem
+Id: cnwqk605-PCI-code-system
+Title: "PCI代码系统"
+Description: "包含经皮冠状动脉介入治疗代码的本地代码系统"
+* #PCI "经皮冠状动脉介入治疗" "用于治疗ST段抬高型心肌梗死的经皮冠状动脉介入治疗"
+
+// CodeSystem定义：包含手术类别代码的本地副本
+CodeSystem: Cnwqk605ProcedureCategoryCodeSystem
+Id: cnwqk605-procedure-category-code-system
+Title: "手术类别代码系统"
+Description: "包含手术类别代码的本地代码系统"
+* #emergency "急诊" "急诊手术类别"
+* #elective "择期" "择期手术类别"
+
+// ValueSet定义：基于本地CodeSystem
+ValueSet: Cnwqk605PCIValueSet
+Id: cnwqk605-PCI-value-set
+Title: "PCI值集"
+Description: "包含经皮冠状动脉介入治疗代码的值集"
+* include codes from system Cnwqk605PCICodeSystem
+
+// ValueSet定义：基于本地CodeSystem
+ValueSet: Cnwqk605ProcedureCategoryValueSet
+Id: cnwqk605-procedure-category-value-set
+Title: "手术类别值集"
+Description: "包含手术类别代码的值集"
+* include codes from system Cnwqk605ProcedureCategoryCodeSystem
+
+// Profile定义：用于急诊PCI手术
+Profile: Cnwqk605ProcedureProfile
+Parent: Procedure
+Id: cnwqk605-procedure-profile
+Title: "急诊PCI手术Profile"
+Description: "用于急诊PCI手术的Profile，要求类别为急诊，代码为PCI"
+* category 1..1
+* category from Cnwqk605ProcedureCategoryValueSet (required)
+* code 1..1
+* code from Cnwqk605PCIValueSet (required)
+

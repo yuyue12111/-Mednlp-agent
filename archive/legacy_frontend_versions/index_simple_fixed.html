@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医学NLP代码自动生成Agent - 简化版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e5e7;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            color: #0071e3;
+            font-size: 24px;
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .logo-subtext {
+            font-size: 12px;
+            color: #86868b;
+            margin-left: 8px;
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(0, 122, 255, 0.1);
+            color: #007aff;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #007aff;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 3px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e5e7;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .card-icon {
+            color: #0071e3;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #424245;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #0071e3;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #0071e3;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0066cc;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #f5f5f7;
+            color: #1d1d1f;
+            border: 1px solid #d2d2d7;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e5e7;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .code-editor {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+        
+        .code-header {
+            background: #2d2d2d;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ccc;
+            font-size: 12px;
+        }
+        
+        .code-content {
+            padding: 20px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #d4d4d4;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .code-content pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .result-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e5e5e7;
+        }
+        
+        .result-item {
+            padding: 12px;
+            border-bottom: 1px solid #f5f5f7;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-key {
+            font-weight: 600;
+            color: #0071e3;
+            margin-right: 8px;
+        }
+        
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .message {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .message-success {
+            background: rgba(52, 199, 89, 0.1);
+            color: #2d9c4d;
+            border: 1px solid rgba(52, 199, 89, 0.2);
+        }
+        
+        .message-error {
+            background: rgba(255, 59, 48, 0.1);
+            color: #d32f2f;
+            border: 1px solid rgba(255, 59, 48, 0.2);
+        }
+        
+        .message-info {
+            background: rgba(0, 122, 255, 0.1);
+            color: #007aff;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+        }
+        
+        .footer {
+            margin-top: 48px;
+            padding: 32px 0;
+            text-align: center;
+            color: #86868b;
+            font-size: 12px;
+            border-top: 1px solid #e5e5e7;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-robot logo-icon"></i>
+                <div>
+                    <div class="logo-text">医学NLP代码自动生成Agent</div>
+                    <div class="logo-subtext">基于AI的临床病历分析与FHIR标准转换</div>
+                </div>
+            </div>
+            <div class="status" id="apiStatus">
+                <span class="status-dot"></span>
+                <span>后端连接中...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container">
+        <!-- 消息容器 -->
+        <div id="messageContainer"></div>
+        
+        <div class="main-content">
+            <!-- 左侧：输入区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">临床查询条件</h2>
+                    <i class="fas fa-stethoscope card-icon"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">问题类型</label>
+                    <select class="form-select" id="problemType">
+                        <option value="age">年龄筛选</option>
+                        <option value="smoking">吸烟状态</option>
+                        <option value="surgery">手术筛选</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">临床查询条件</label>
+                    <input type="text" class="form-control" id="clinicalQuery" 
+                           placeholder="例如：年龄＜75岁、每日吸烟＞5支、肛门手术患者" 
+                           value="年龄＜75岁">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">病历数据（JSON格式）</label>
+                    <textarea class="form-control" id="emrData" rows="6" placeholder="输入病历数据或使用示例数据">
+[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "患者基本信息：年龄68岁，性别男。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "基本信息"
+  },
+  {
+    "text": "患者80岁，有高血压病史。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "既往史"
+  }
+]</textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="loadExampleBtn">
+                        <i class="fas fa-file-alt"></i> 加载示例
+                    </button>
+                    <button class="btn btn-primary" id="generateCodeBtn">
+                        <i class="fas fa-code"></i> 生成代码
+                    </button>
+                    <button class="btn btn-primary" id="executeCodeBtn" disabled>
+                        <i class="fas fa-play"></i> 执行代码
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 右侧：结果区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">生成结果</h2>
+                    <i class="fas fa-chart-bar card-icon"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">生成的Python代码</label>
+                    <div class="code-editor">
+                        <div class="code-header">
+                            <span>generated_code.py</span>
+                            <span>Python</span>
+                        </div>
+                        <div class="code-content" id="codeOutput">
+                            <pre>// 点击"生成代码"按钮后，这里会显示自动生成的Python代码</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">执行结果</label>
+                    <div class="result-container" id="resultOutput">
+                        <div class="result-item">
+                            <span class="result-key">状态:</span>
+                            <span>等待生成代码...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>医学NLP代码自动生成Agent系统 - 为临床研究提供智能化的患者筛选解决方案</p>
+            <p>© 2023 医学NLP研究组 | 基于HL7 FHIR R4国际标准</p>
+        </div>
+    </footer>
+    
+    <script>
+        // 后端API基础URL
+        const API_BASE_URL = 'http://localhost:5000';
+        
+        // 全局状态
+        let currentCodeId = null;
+        let generatedCode = null;
+        
+        // DOM元素
+        const apiStatusElement = document.getElementById('apiStatus');
+        const problemTypeElement = document.getElementById('problemType');
+        const clinicalQueryElement = document.getElementById('clinicalQuery');
+        const emrDataElement = document.getElementById('emrData');
+        const generateCodeBtn = document.getElementById('generateCodeBtn');
+        const executeCodeBtn = document.getElementById('executeCodeBtn');
+        const loadExampleBtn = document.getElementById('loadExampleBtn');
+        const codeOutputElement = document.getElementById('codeOutput');
+        const resultOutputElement = document.getElementById('resultOutput');
+        const messageContainer = document.getElementById('messageContainer');
+        
+        // 显示消息提示
+        function showMessage(type, text) {
+            const message = document.createElement('div');
+            message.className = `message message-${type}`;
+            
+            const icon = document.createElement('i');
+            icon.className = `fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}`;
+            
+            const textSpan = document.createElement('span');
+            textSpan.textContent = text;
+            
+            message.appendChild(icon);
+            message.appendChild(textSpan);
+            
+            messageContainer.appendChild(message);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+        
+        // 检查后端连接状态
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/health`);
+                if (response.ok) {
+                    apiStatusElement.className = 'status';
+                    apiStatusElement.innerHTML = '<span class="status-dot"></span><span>后端连接正常</span>';
+                    return true;
+                } else {
+                    apiStatusElement.className = 'status';
+                    apiStatusElement.style.background = 'rgba(255, 59, 48, 0.1)';
+                    apiStatusElement.style.color = '#ff3b30';
+                    apiStatusElement.innerHTML = '<span class="status-dot"></span><span>后端连接失败</span>';
+                    return false;
+                }
+            } catch (error) {
+                apiStatusElement.className = 'status';
+                apiStatusElement.style.background = 'rgba(255, 59, 48, 0.1)';
+                apiStatusElement.style.color = '#ff3b30';
+                apiStatusElement.innerHTML = '<span class="status-dot"></span><span>后端连接失败</span>';
+                return false;
+            }
+        }
+        
+        // 加载示例数据
+        function loadExampleData() {
+            const problemType = problemTypeElement.value;
+            
+            let exampleData = '';
+            
+            switch (problemType) {
+                case 'age':
+                    clinicalQueryElement.value = '年龄＜75岁';
+                    exampleData = `[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "患者基本信息：年龄68岁，性别男。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "基本信息"
+  },
+  {
+    "text": "患者80岁，有高血压病史。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "既往史"
+  }
+]`;
+                    break;
+                    
+                case 'smoking':
+                    clinicalQueryElement.value = '每日吸烟＞5支';
+                    exampleData = `[
+  {
+    "text": "患者吸烟20支/天，已有10年吸烟史。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "生活习惯"
+  },
+  {
+    "text": "患者自述每日吸烟15支。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "个人史"
+  },
+  {
+    "text": "患者不吸烟。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "吸烟史"
+  }
+]`;
+                    break;
+                    
+                case 'surgery':
+                    clinicalQueryElement.value = '肛门手术患者';
+                    exampleData = `[
+  {
+    "text": "患者因痔疮行手术治疗。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "手术史"
+  },
+  {
+    "text": "患者接受肛门瘘管切除术。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "治疗记录"
+  }
+]`;
+                    break;
+            }
+            
+            emrDataElement.value = exampleData;
+            showMessage('info', '已加载示例数据');
+        }
+        
+        // 生成NLP代码
+        async function generateCode() {
+            // 验证输入
+            const clinicalQuery = clinicalQueryElement.value.trim();
+            if (!clinicalQuery) {
+                showMessage('error', '请输入临床查询条件');
+                return;
+            }
+            
+            const problemType = problemTypeElement.value;
+            let emrData = [];
+            
+            try {
+                const emrText = emrDataElement.value.trim();
+                if (emrText) {
+                    emrData = JSON.parse(emrText);
+                }
+            } catch (e) {
+                showMessage('error', '病历数据格式错误，请检查JSON格式');
+                return;
+            }
+            
+            // 禁用按钮，显示加载状态
+            generateCodeBtn.disabled = true;
+            generateCodeBtn.innerHTML = '<span class="loader"></span> 生成中...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/generate-code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        clinical_query: clinicalQuery,
+                        problem_type: problemType,
+                        emr_data: emrData
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentCodeId = result.code_id;
+                    generatedCode = result.code;
+                    
+                    // 显示生成的代码
+                    codeOutputElement.innerHTML = `<pre>${result.code}</pre>`;
+                    
+                    // 启用执行按钮
+                    executeCodeBtn.disabled = false;
+                    
+                    showMessage('success', '代码生成成功');
+                    
+                    // 更新结果区域
+                    resultOutputElement.innerHTML = `
+                        <div class="result-item">
+                            <span class="result-key">状态:</span>
+                            <span>代码已生成，可点击"执行代码"按钮</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-key">代码ID:</span>
+                            <span>${result.code_id}</span>
+                        </div>
+                    `;
+                } else {
+                    showMessage('error', result.error || '代码生成失败');
+                }
+            } catch (error) {
+                showMessage('error', '网络错误，请检查后端连接');
+            } finally {
+                // 恢复按钮状态
+                generateCodeBtn.disabled = false;
+                generateCodeBtn.innerHTML = '<i class="fas fa-code"></i> 生成代码';
+            }
+        }
+        
+        // 执行代码
+        async function executeCode() {
+            if (!currentCodeId && !generatedCode) {
+                showMessage('error', '请先生成代码');
+                return;
+            }
+            
+            // 禁用按钮，显示加载状态
+            executeCodeBtn.disabled = true;
+            executeCodeBtn.innerHTML = '<span class="loader"></span> 执行中...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/execute-code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        code_id: currentCodeId,
+                        patient_id: 'test-patient-123',
+                        case_reports: []
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 显示执行结果
+                    resultOutputElement.innerHTML = `
+                        <div class="result-item">
+                            <span class="result-key">状态:</span>
+                            <span>代码执行成功</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-key">输出:</span>
+                            <pre style="white-space: pre-wrap; margin: 0;">${JSON.stringify(result.result, null, 2)}</pre>
+                        </div>
+                    `;
+                    
+                    showMessage('success', '代码执行成功');
+                } else {
+                    showMessage('error', result.error || '代码执行失败');
+                }
+            } catch (error) {
+                showMessage('error', '网络错误，请检查后端连接');
+            } finally {
+                // 恢复按钮状态
+                executeCodeBtn.disabled = false;
+                executeCodeBtn.innerHTML = '<i class="fas fa-play"></i> 执行代码';
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定按钮事件
+            loadExampleBtn.addEventListener('click', loadExampleData);
+            generateCodeBtn.addEventListener('click', generateCode);
+            executeCodeBtn.addEventListener('click', executeCode);
+            
+            // 页面加载时检查后端状态
+            checkApiStatus();
+            
+            // 每30秒检查一次后端状态
+            setInterval(checkApiStatus, 30000);
+            
+            // 显示欢迎消息
+            showMessage('info', '系统已就绪，请输入临床查询条件');
+        });
+    </script>
+</body>
+</html>

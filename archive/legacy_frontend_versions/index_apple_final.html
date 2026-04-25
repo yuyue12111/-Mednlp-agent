@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedNLP Agent - 医学NLP代码自动生成</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;510;590;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-marketing: #08090a;
+            --bg-panel: #0f1011;
+            --bg-surface: #191a1b;
+            --bg-hover: #28282c;
+            --text-primary: #f7f8f8;
+            --text-secondary: #d0d6e0;
+            --text-tertiary: #8a8f98;
+            --text-quaternary: #62666d;
+            --brand-indigo: #5e6ad2;
+            --brand-accent: #7170ff;
+            --brand-hover: #828fff;
+            --success: #10b981;
+            --success-dim: #27a644;
+            --error: #ef4444;
+            --border-subtle: rgba(255,255,255,0.05);
+            --border-standard: rgba(255,255,255,0.08);
+            --border-hover: rgba(255,255,255,0.12);
+            --surface-1: rgba(255,255,255,0.02);
+            --surface-2: rgba(255,255,255,0.04);
+            --surface-3: rgba(255,255,255,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+            font-feature-settings: "cv01", "ss03";
+            background: var(--bg-marketing);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(94,106,210,0); }
+            50% { box-shadow: 0 0 20px 2px rgba(94,106,210,0.15); }
+        }
+        .animate-in {
+            animation: fadeUp 0.6s ease-out both;
+        }
+        .animate-in-delay-1 { animation-delay: 0.1s; }
+        .animate-in-delay-2 { animation-delay: 0.2s; }
+        .animate-in-delay-3 { animation-delay: 0.3s; }
+
+        /* ====== NAVIGATION ====== */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 56px;
+            background: rgba(15,16,17,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .nav.scrolled {
+            border-bottom-color: var(--border-subtle);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-logo-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, var(--brand-indigo), var(--brand-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-logo-icon svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+        }
+        .nav-logo-text {
+            font-size: 14px;
+            font-weight: 510;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+        .nav-link {
+            font-size: 13px;
+            font-weight: 510;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            transition: color 0.15s;
+            letter-spacing: -0.01em;
+        }
+        .nav-link:hover { color: var(--text-primary); }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--surface-1);
+            font-size: 11px;
+            font-weight: 510;
+            color: var(--text-tertiary);
+            letter-spacing: -0.01em;
+        }
+        .nav-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-quaternary);
+        }
+        .nav-status.connected .nav-status-dot { background: var(--success); }
+        .nav-status.connected { color: var(--success); }
+        .nav-status.error .nav-status-dot { background: var(--error); }
+        .nav-status.error { color: var(--error); }
+
+        /* ====== HERO ====== */
+        .hero {
+            padding: 160px 24px 100px;
+            text-align: center;
+            background: var(--bg-marketing);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(ellipse at center, rgba(94,106,210,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px 4px 6px;
+            border-radius: 9999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--surface-1);
+            font-size: 12px;
+            font-weight: 510;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            letter-spacing: -0.01em;
+        }
+        .hero-badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--brand-accent);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .hero-title {
+            font-size: 48px;
+            font-weight: 510;
+            line-height: 1.00;
+            letter-spacing: -1.056px;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .hero-subtitle {
+            font-size: 18px;
+            font-weight: 400;
+            line-height: 1.60;
+            letter-spacing: -0.165px;
+            color: var(--text-tertiary);
+            max-width: 560px;
+            margin: 0 auto 40px;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .btn-brand {
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 510;
+            color: #fff;
+            background: var(--brand-indigo);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+            letter-spacing: -0.01em;
+        }
+        .btn-brand:hover { background: var(--brand-hover); transform: translateY(-1px); }
+        .btn-ghost {
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 510;
+            color: var(--text-secondary);
+            background: var(--surface-1);
+            border: 1px solid var(--border-standard);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+            letter-spacing: -0.01em;
+        }
+        .btn-ghost:hover { background: var(--surface-2); transform: translateY(-1px); }
+
+        /* ====== SECTION COMMON ====== */
+        .section {
+            padding: 100px 24px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-label {
+            font-size: 11px;
+            font-weight: 510;
+            color: var(--brand-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 12px;
+        }
+        .section-heading {
+            font-size: 32px;
+            font-weight: 510;
+            line-height: 1.13;
+            letter-spacing: -0.704px;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+        .section-desc {
+            font-size: 16px;
+            line-height: 1.50;
+            color: var(--text-tertiary);
+            max-width: 520px;
+        }
+        .section-desc.center { margin: 0 auto; }
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        /* ====== WORKSPACE (MAIN INTERACTION) ====== */
+        .workspace {
+            background: var(--bg-marketing);
+            padding-bottom: 100px;
+        }
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel {
+            background: var(--surface-1);
+            border: 1px solid var(--border-standard);
+            border-radius: 12px;
+            padding: 28px;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .panel-title {
+            font-size: 15px;
+            font-weight: 510;
+            color: var(--text-primary);
+            letter-spacing: -0.165px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .panel-title-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .panel-title-icon svg {
+            width: 12px;
+            height: 12px;
+            fill: var(--text-tertiary);
+        }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 20px; }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 510;
+            color: var(--text-secondary);
+            letter-spacing: -0.01em;
+            margin-bottom: 8px;
+        }
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-primary);
+            background: var(--surface-1);
+            border: 1px solid var(--border-standard);
+            border-radius: 6px;
+            transition: border-color 0.15s, background 0.15s;
+            outline: none;
+        }
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: var(--brand-accent);
+            background: rgba(255,255,255,0.03);
+        }
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: var(--text-quaternary);
+        }
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238a8f98'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+        .form-select option {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+        .form-textarea {
+            min-height: 140px;
+            resize: vertical;
+            font-family: 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            letter-spacing: 0;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 510;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: -0.01em;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-brand-solid {
+            background: var(--brand-indigo);
+            color: #fff;
+        }
+        .btn-brand-solid:hover:not(:disabled) { background: var(--brand-hover); transform: translateY(-1px); }
+        .btn-success-solid {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success-solid:hover:not(:disabled) { background: #0ea472; transform: translateY(-1px); }
+        .btn-ghost-default {
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+        .btn-ghost-default:hover:not(:disabled) { background: var(--surface-3); transform: translateY(-1px); }
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        /* Code Editor */
+        .code-block {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-standard);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        .code-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .code-filename {
+            font-family: 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-quaternary);
+            letter-spacing: 0;
+        }
+        .code-lang-badge {
+            font-size: 10px;
+            font-weight: 510;
+            color: var(--text-tertiary);
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-subtle);
+            letter-spacing: 0;
+        }
+        .code-body {
+            padding: 16px;
+            font-family: 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-height: 320px;
+            overflow-y: auto;
+            letter-spacing: 0;
+        }
+        .code-body pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .code-body::-webkit-scrollbar { width: 6px; }
+        .code-body::-webkit-scrollbar-track { background: transparent; }
+        .code-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+
+        /* Result Display */
+        .result-block {
+            background: var(--surface-1);
+            border: 1px solid var(--border-standard);
+            border-radius: 8px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .result-body {
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .result-body::-webkit-scrollbar { width: 6px; }
+        .result-body::-webkit-scrollbar-track { background: transparent; }
+        .result-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label {
+            font-size: 13px;
+            font-weight: 510;
+            color: var(--text-tertiary);
+        }
+        .stat-value {
+            font-size: 13px;
+            font-weight: 510;
+            color: var(--text-primary);
+        }
+        .stat-value.highlight {
+            color: var(--success);
+        }
+        .result-json {
+            font-family: 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--text-quaternary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--bg-panel);
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 510;
+            letter-spacing: -0.01em;
+        }
+        .status-pill.idle {
+            background: var(--surface-2);
+            color: var(--text-quaternary);
+            border: 1px solid var(--border-subtle);
+        }
+        .status-pill.loading {
+            background: rgba(94,106,210,0.12);
+            color: var(--brand-accent);
+            border: 1px solid rgba(94,106,210,0.2);
+        }
+        .status-pill.success {
+            background: rgba(16,185,129,0.12);
+            color: var(--success);
+            border: 1px solid rgba(16,185,129,0.2);
+        }
+        .status-pill.error {
+            background: rgba(239,68,68,0.12);
+            color: var(--error);
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+        .status-pill-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .status-pill.loading .status-pill-dot {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* Toast Messages */
+        .toast-container {
+            position: fixed;
+            top: 72px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 510;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideDown 0.3s ease-out both;
+            backdrop-filter: blur(8px);
+        }
+        .toast-success {
+            background: rgba(16,185,129,0.15);
+            color: var(--success);
+            border: 1px solid rgba(16,185,129,0.2);
+        }
+        .toast-error {
+            background: rgba(239,68,68,0.15);
+            color: var(--error);
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+        .toast-info {
+            background: rgba(94,106,210,0.15);
+            color: var(--brand-accent);
+            border: 1px solid rgba(94,106,210,0.2);
+        }
+
+        /* ====== WORKFLOW SECTION ====== */
+        .workflow {
+            background: var(--bg-marketing);
+            border-top: 1px solid var(--border-subtle);
+        }
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            position: relative;
+        }
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 32px;
+            left: calc(33.33% - 10px);
+            right: calc(33.33% - 10px);
+            height: 1px;
+            background: var(--border-standard);
+        }
+        .step-card {
+            text-align: center;
+            position: relative;
+        }
+        .step-number {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            border: 1px solid var(--border-standard);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 20px;
+            font-weight: 510;
+            color: var(--brand-accent);
+            transition: all 0.3s;
+        }
+        .step-card:hover .step-number {
+            border-color: var(--brand-accent);
+            background: rgba(94,106,210,0.1);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+        .step-title {
+            font-size: 16px;
+            font-weight: 590;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .step-desc {
+            font-size: 14px;
+            line-height: 1.60;
+            color: var(--text-tertiary);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* ====== CATEGORIES SECTION ====== */
+        .categories {
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border-subtle);
+        }
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .cat-card {
+            padding: 24px;
+            background: var(--surface-1);
+            border: 1px solid var(--border-standard);
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .cat-card:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-2);
+            transform: translateY(-2px);
+        }
+        .cat-badge {
+            display: inline-flex;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 510;
+            letter-spacing: 0;
+            margin-bottom: 12px;
+        }
+        .cat-badge-age { background: rgba(94,106,210,0.15); color: var(--brand-accent); }
+        .cat-badge-smoking { background: rgba(239,168,56,0.15); color: #f0b429; }
+        .cat-badge-surgery { background: rgba(16,185,129,0.15); color: var(--success); }
+        .cat-badge-symptom { background: rgba(239,68,68,0.15); color: #f87171; }
+        .cat-badge-diagnosis { background: rgba(139,92,246,0.15); color: #a78bfa; }
+        .cat-badge-neoplasm { background: rgba(236,72,153,0.15); color: #f472b6; }
+        .cat-name {
+            font-size: 15px;
+            font-weight: 590;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+        .cat-desc {
+            font-size: 13px;
+            line-height: 1.50;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
+        }
+        .cat-example {
+            font-family: 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 11px;
+            color: var(--text-quaternary);
+            padding: 6px 10px;
+            background: var(--bg-marketing);
+            border-radius: 4px;
+            border: 1px solid var(--border-subtle);
+            letter-spacing: 0;
+        }
+
+        /* ====== FOOTER ====== */
+        .footer {
+            padding: 48px 24px;
+            background: var(--bg-marketing);
+            border-top: 1px solid var(--border-subtle);
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+        }
+        .footer-brand-desc {
+            font-size: 13px;
+            line-height: 1.60;
+            color: var(--text-quaternary);
+            margin-top: 12px;
+            max-width: 280px;
+        }
+        .footer-col-title {
+            font-size: 12px;
+            font-weight: 590;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            letter-spacing: -0.01em;
+        }
+        .footer-link {
+            display: block;
+            font-size: 13px;
+            color: var(--text-quaternary);
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.15s;
+        }
+        .footer-link:hover { color: var(--text-secondary); }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 32px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-copy {
+            font-size: 12px;
+            color: var(--text-quaternary);
+        }
+        .footer-tech {
+            display: flex;
+            gap: 16px;
+        }
+        .footer-tech-item {
+            font-size: 11px;
+            font-weight: 510;
+            color: var(--text-quaternary);
+            padding: 2px 8px;
+            border-radius: 2px;
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 32px; letter-spacing: -0.704px; }
+            .hero-subtitle { font-size: 16px; }
+            .workspace-grid { grid-template-columns: 1fr; }
+            .workflow-steps { grid-template-columns: 1fr; }
+            .workflow-steps::before { display: none; }
+            .cat-grid { grid-template-columns: 1fr; }
+            .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+            .nav-links { display: none; }
+        }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .cat-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ====== NAVIGATION ====== -->
+<nav class="nav" id="nav">
+    <div class="nav-inner">
+        <div class="nav-left">
+            <a href="#" class="nav-logo">
+                <div class="nav-logo-icon">
+                    <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 2.4L12.4 6 8 8.6 3.6 6 8 3.4z"/></svg>
+                </div>
+                <span class="nav-logo-text">MedNLP Agent</span>
+            </a>
+            <div class="nav-links">
+                <a href="#workspace" class="nav-link">工作区</a>
+                <a href="#workflow" class="nav-link">工作流</a>
+                <a href="#categories" class="nav-link">筛选类型</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="nav-status" id="navStatus">
+                <span class="nav-status-dot"></span>
+                <span id="navStatusText">检查中</span>
+            </div>
+            <button class="btn btn-brand-solid" onclick="scrollToWorkspace()">开始使用</button>
+        </div>
+    </div>
+</nav>
+
+<!-- ====== HERO ====== -->
+<section class="hero">
+    <div class="animate-in">
+        <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            基于 HL7 FHIR R4 标准
+        </div>
+    </div>
+    <h1 class="hero-title animate-in animate-in-delay-1">医学NLP代码<br>自动生成Agent</h1>
+    <p class="hero-subtitle animate-in animate-in-delay-2">输入临床查询条件，自动生成NLP解析代码，从电子病历中筛选符合标准的患者并输出FHIR Bundle</p>
+    <div class="hero-cta animate-in animate-in-delay-3">
+        <button class="btn btn-brand-solid" onclick="scrollToWorkspace()">开始使用</button>
+        <button class="btn btn-ghost" onclick="loadExampleData()">加载示例</button>
+    </div>
+</section>
+
+<!-- ====== WORKSPACE ====== -->
+<section class="workspace section" id="workspace">
+    <div class="container">
+        <div class="section-header animate-in">
+            <div class="section-label">工作区</div>
+            <h2 class="section-heading">输入查询，生成代码</h2>
+            <p class="section-desc center">选择筛选类型，输入临床查询条件和病历数据，系统将自动生成对应的NLP解析代码并执行</p>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- LEFT: Input Panel -->
+            <div class="panel animate-in animate-in-delay-1">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-title-icon">
+                            <svg viewBox="0 0 16 16"><path d="M6 1H2a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V2a1 1 0 00-1-1zM6 9H2a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 00-1-1zM14 1h-4a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V2a1 1 0 00-1-1zM14 9h-4a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 00-1-1z"/></svg>
+                        </div>
+                        临床查询输入
+                    </div>
+                    <div class="status-pill idle" id="statusPill">
+                        <span class="status-pill-dot"></span>
+                        <span id="statusPillText">就绪</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">问题类型</label>
+                    <select class="form-select" id="problemType">
+                        <option value="age">年龄筛选 (Age)</option>
+                        <option value="smoking">吸烟状态 (Smoking Status)</option>
+                        <option value="surgery">手术筛选 (Therapy/Surgery)</option>
+                        <option value="symptom">症状筛选 (Symptom)</option>
+                        <option value="diagnosis">诊断筛选 (Diagnostic)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">临床查询条件</label>
+                    <input type="text" class="form-input" id="clinicalQuery"
+                           placeholder="例如：年龄＜75岁、每日吸烟＞5支"
+                           value="年龄＜75岁">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">病历数据 (JSON)</label>
+                    <textarea class="form-textarea" id="emrData" rows="6" placeholder="输入JSON格式的病历数据">[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "患者基本信息：年龄68岁，性别男。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "基本信息"
+  },
+  {
+    "text": "患者80岁，有高血压病史。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "既往史"
+  }
+]</textarea>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-ghost-default" id="loadExampleBtn" onclick="loadExampleData()">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a6 6 0 100 12A6 6 0 008 2zm0 1.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM8 5a.75.75 0 01.75.75V7.5h1.75a.75.75 0 010 1.5H8.75v1.75a.75.75 0 01-1.5 0V9H5.5a.75.75 0 010-1.5h1.75V5.75A.75.75 0 018 5z"/></svg>
+                        加载示例
+                    </button>
+                    <button class="btn btn-brand-solid" id="generateCodeBtn" onclick="generateCode()">
+                        生成代码
+                    </button>
+                    <button class="btn btn-success-solid" id="executeCodeBtn" onclick="executeCode()" disabled>
+                        执行代码
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT: Result Panel -->
+            <div class="panel animate-in animate-in-delay-2">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-title-icon">
+                            <svg viewBox="0 0 16 16"><path d="M4 1a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V3a2 2 0 00-2-2H4zm0 1.5h8a.5.5 0 01.5.5v10a.5.5 0 01-.5.5H4a.5.5 0 01-.5-.5V3a.5.5 0 01.5-.5zm2 2a.75.75 0 000 1.5h4a.75.75 0 000-1.5H6zM6 8a.75.75 0 000 1.5h4a.75.75 0 000-1.5H6zm0 3.5a.75.75 0 000 1.5h2a.75.75 0 000-1.5H6z"/></svg>
+                        </div>
+                        生成结果
+                    </div>
+                    <span class="code-lang-badge" id="resultTypeBadge">FHIR R4</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">生成的 Python 代码</label>
+                    <div class="code-block">
+                        <div class="code-bar">
+                            <span class="code-filename">generated_nlp_code.py</span>
+                            <span class="code-lang-badge">Python</span>
+                        </div>
+                        <div class="code-body" id="codeOutput">
+                            <pre style="color: var(--text-quaternary);">/* 点击"生成代码"后，NLP 解析代码将显示在这里 */</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">执行结果</label>
+                    <div class="result-block">
+                        <div class="result-header">
+                            <span style="font-size: 11px; font-weight: 510; color: var(--text-quaternary);">FHIR Bundle 输出</span>
+                            <div class="status-pill idle" id="resultStatus">
+                                <span class="status-pill-dot"></span>
+                                <span>等待中</span>
+                            </div>
+                        </div>
+                        <div class="result-body" id="resultOutput">
+                            <div class="stat-row">
+                                <span class="stat-label">状态</span>
+                                <span class="stat-value">等待执行...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== WORKFLOW ====== -->
+<section class="workflow section" id="workflow">
+    <div class="container">
+        <div class="section-header animate-in">
+            <div class="section-label">工作流程</div>
+            <h2 class="section-heading">三步完成患者筛选</h2>
+            <p class="section-desc center">从临床查询到FHIR标准输出，全自动化的NLP代码生成与执行流程</p>
+        </div>
+
+        <div class="workflow-steps">
+            <div class="step-card animate-in animate-in-delay-1">
+                <div class="step-number">1</div>
+                <div class="step-title">输入查询条件</div>
+                <div class="step-desc">临床医生以自然语言输入筛选标准，如"年龄＜75岁"、"每日吸烟＞5支"，同时提供患者病历数据</div>
+            </div>
+            <div class="step-card animate-in animate-in-delay-2">
+                <div class="step-number">2</div>
+                <div class="step-title">生成NLP代码</div>
+                <div class="step-desc">Agent根据查询类型自动生成对应的Python NLP代码，包含正则匹配、关键词提取和FHIR资源构建逻辑</div>
+            </div>
+            <div class="step-card animate-in animate-in-delay-3">
+                <div class="step-number">3</div>
+                <div class="step-title">执行并输出</div>
+                <div class="step-desc">后端真实执行生成的代码，解析病历文本，筛选符合条件的患者，输出标准FHIR Bundle格式结果</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== CATEGORIES ====== -->
+<section class="categories section" id="categories">
+    <div class="container">
+        <div class="section-header animate-in">
+            <div class="section-label">筛选类型</div>
+            <h2 class="section-heading">覆盖多种临床筛选场景</h2>
+            <p class="section-desc center">支持中国临床试验注册中心定义的19类筛选标准中的核心类型</p>
+        </div>
+
+        <div class="cat-grid">
+            <div class="cat-card animate-in">
+                <span class="cat-badge cat-badge-age">Age</span>
+                <div class="cat-name">年龄筛选</div>
+                <div class="cat-desc">从病历文本中提取年龄信息，根据阈值筛选符合条件的患者</div>
+                <div class="cat-example">年龄＜75岁 / 年龄18-80周岁</div>
+            </div>
+            <div class="cat-card animate-in animate-in-delay-1">
+                <span class="cat-badge cat-badge-smoking">Smoking</span>
+                <div class="cat-name">吸烟状态</div>
+                <div class="cat-desc">识别吸烟者与非吸烟者，提取每日吸烟量进行定量筛选</div>
+                <div class="cat-example">每日吸烟＞5支 / 吸烟者</div>
+            </div>
+            <div class="cat-card animate-in animate-in-delay-2">
+                <span class="cat-badge cat-badge-surgery">Surgery</span>
+                <div class="cat-name">手术筛选</div>
+                <div class="cat-desc">识别接受特定手术的患者，支持按手术类型精确筛选</div>
+                <div class="cat-example">肛门手术患者 / 手术治疗</div>
+            </div>
+            <div class="cat-card animate-in">
+                <span class="cat-badge cat-badge-symptom">Symptom</span>
+                <div class="cat-name">症状筛选</div>
+                <div class="cat-desc">从主诉和现病史中识别特定症状，筛选有相关症状的患者</div>
+                <div class="cat-example">咳嗽症状 / 发热</div>
+            </div>
+            <div class="cat-card animate-in animate-in-delay-1">
+                <span class="cat-badge cat-badge-diagnosis">Diagnostic</span>
+                <div class="cat-name">诊断筛选</div>
+                <div class="cat-desc">根据诊断记录筛选特定疾病患者，支持ICD编码映射</div>
+                <div class="cat-example">高血压 / 2型糖尿病</div>
+            </div>
+            <div class="cat-card animate-in animate-in-delay-2">
+                <span class="cat-badge cat-badge-neoplasm">Neoplasm</span>
+                <div class="cat-name">肿瘤状态</div>
+                <div class="cat-desc">识别肿瘤/新生物状态，筛选恶性肿瘤或特定分期的患者</div>
+                <div class="cat-example">恶性肿瘤 / TNM分期</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="nav-logo-icon" style="width: 20px; height: 20px; border-radius: 4px;">
+                    <svg viewBox="0 0 16 16" style="width: 12px; height: 12px;"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 2.4L12.4 6 8 8.6 3.6 6 8 3.4z"/></svg>
+                </div>
+                <span style="font-size: 13px; font-weight: 510; color: var(--text-secondary);">MedNLP Agent</span>
+            </div>
+            <div class="footer-brand-desc">基于AI的医学NLP代码自动生成Agent系统，用于临床试验患者筛选，支持HL7 FHIR R4国际标准输出</div>
+        </div>
+        <div>
+            <div class="footer-col-title">系统</div>
+            <a href="#workspace" class="footer-link">工作区</a>
+            <a href="#workflow" class="footer-link">工作流</a>
+            <a href="#categories" class="footer-link">筛选类型</a>
+        </div>
+        <div>
+            <div class="footer-col-title">技术</div>
+            <a href="#" class="footer-link">FHIR R4</a>
+            <a href="#" class="footer-link">NLP Pipeline</a>
+            <a href="#" class="footer-link">Python Codegen</a>
+        </div>
+        <div>
+            <div class="footer-col-title">资源</div>
+            <a href="#" class="footer-link">API文档</a>
+            <a href="#" class="footer-link">测试数据</a>
+            <a href="#" class="footer-link">部署指南</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-copy">&copy; 2026 MedNLP Agent &mdash; 医学NLP代码自动生成系统</span>
+        <div class="footer-tech">
+            <span class="footer-tech-item">Flask</span>
+            <span class="footer-tech-item">FHIR R4</span>
+            <span class="footer-tech-item">Python</span>
+            <span class="footer-tech-item">Inter</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    const API_BASE_URL = 'http://localhost:5000';
+
+    let currentCodeId = null;
+    let generatedCode = null;
+
+    const problemTypeEl = document.getElementById('problemType');
+    const clinicalQueryEl = document.getElementById('clinicalQuery');
+    const emrDataEl = document.getElementById('emrData');
+    const generateCodeBtn = document.getElementById('generateCodeBtn');
+    const executeCodeBtn = document.getElementById('executeCodeBtn');
+    const codeOutputEl = document.getElementById('codeOutput');
+    const resultOutputEl = document.getElementById('resultOutput');
+    const statusPill = document.getElementById('statusPill');
+    const statusPillText = document.getElementById('statusPillText');
+    const resultStatus = document.getElementById('resultStatus');
+    const navStatus = document.getElementById('navStatus');
+    const navStatusText = document.getElementById('navStatusText');
+
+    function setStatus(el, text, type) {
+        el.className = 'status-pill ' + type;
+        el.innerHTML = '<span class="status-pill-dot"></span><span>' + text + '</span>';
+    }
+
+    function showToast(type, text) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast toast-' + type;
+        toast.textContent = text;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-8px)';
+            toast.style.transition = 'all 0.3s';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function scrollToWorkspace() {
+        document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    async function checkBackend() {
+        try {
+            const r = await fetch(API_BASE_URL + '/api/health', { signal: AbortSignal.timeout(3000) });
+            if (r.ok) {
+                navStatus.className = 'nav-status connected';
+                navStatusText.textContent = '已连接';
+                return true;
+            }
+        } catch {}
+        navStatus.className = 'nav-status error';
+        navStatusText.textContent = '未连接';
+        return false;
+    }
+
+    const EXAMPLES = {
+        age: {
+            query: '年龄＜75岁',
+            data: '[\n  {\n    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",\n    "timestamp": "2023-10-15T08:30:00Z",\n    "topic": "主诉"\n  },\n  {\n    "text": "患者基本信息：年龄68岁，性别男。",\n    "timestamp": "2023-10-15T09:00:00Z",\n    "topic": "基本信息"\n  },\n  {\n    "text": "患者80岁，有高血压病史。",\n    "timestamp": "2023-10-15T10:00:00Z",\n    "topic": "既往史"\n  }\n]'
+        },
+        smoking: {
+            query: '每日吸烟＞5支',
+            data: '[\n  {\n    "text": "患者吸烟20支/天，已有10年吸烟史。",\n    "timestamp": "2023-10-15T08:30:00Z",\n    "topic": "生活习惯"\n  },\n  {\n    "text": "患者自述每日吸烟15支。",\n    "timestamp": "2023-10-15T09:00:00Z",\n    "topic": "个人史"\n  },\n  {\n    "text": "患者不吸烟。",\n    "timestamp": "2023-10-15T10:00:00Z",\n    "topic": "吸烟史"\n  }\n]'
+        },
+        surgery: {
+            query: '肛门手术患者',
+            data: '[\n  {\n    "text": "患者因痔疮行手术治疗。",\n    "timestamp": "2023-10-15T08:30:00Z",\n    "topic": "手术史"\n  },\n  {\n    "text": "患者接受肛门瘘管切除术。",\n    "timestamp": "2023-10-15T09:00:00Z",\n    "topic": "治疗记录"\n  },\n  {\n    "text": "患者有高血压病史。",\n    "timestamp": "2023-10-15T10:00:00Z",\n    "topic": "既往史"\n  }\n]'
+        },
+        symptom: {
+            query: '咳嗽症状',
+            data: '[\n  {\n    "text": "患者持续咳嗽2周。",\n    "timestamp": "2023-10-15T08:30:00Z",\n    "topic": "主诉"\n  },\n  {\n    "text": "患者无咳嗽咳痰。",\n    "timestamp": "2023-10-15T09:00:00Z",\n    "topic": "现病史"\n  },\n  {\n    "text": "患者发热3天。",\n    "timestamp": "2023-10-15T10:00:00Z",\n    "topic": "主诉"\n  }\n]'
+        },
+        diagnosis: {
+            query: '高血压',
+            data: '[\n  {\n    "text": "患者有高血压病史10年。",\n    "timestamp": "2023-10-15T08:30:00Z",\n    "topic": "既往史"\n  },\n  {\n    "text": "患者诊断为2型糖尿病。",\n    "timestamp": "2023-10-15T09:00:00Z",\n    "topic": "诊断"\n  }\n]'
+        }
+    };
+
+    function loadExampleData() {
+        const type = problemTypeEl.value;
+        const ex = EXAMPLES[type];
+        if (ex) {
+            clinicalQueryEl.value = ex.query;
+            emrDataEl.value = ex.data;
+            showToast('info', '已加载示例：' + ex.query);
+        }
+    }
+
+    async function generateCode() {
+        const query = clinicalQueryEl.value.trim();
+        if (!query) { showToast('error', '请输入临床查询条件'); return; }
+
+        const type = problemTypeEl.value;
+        let emrData = [];
+        try {
+            const t = emrDataEl.value.trim();
+            if (t) emrData = JSON.parse(t);
+        } catch { showToast('error', '病历数据JSON格式错误'); return; }
+
+        setStatus(statusPill, '生成中...', 'loading');
+        generateCodeBtn.disabled = true;
+        generateCodeBtn.innerHTML = '<span class="spinner"></span> 生成中';
+
+        try {
+            const r = await fetch(API_BASE_URL + '/api/generate-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ clinical_query: query, problem_type: type, emr_data: emrData })
+            });
+            const result = await r.json();
+
+            if (result.success) {
+                currentCodeId = result.code_id;
+                generatedCode = result.code;
+                codeOutputEl.innerHTML = '<pre>' + escapeHtml(result.code) + '</pre>';
+                executeCodeBtn.disabled = false;
+                setStatus(statusPill, '生成完成', 'success');
+                setStatus(resultStatus, '待执行', 'idle');
+                showToast('success', '代码生成成功');
+                resultOutputEl.innerHTML = '<div class="stat-row"><span class="stat-label">状态</span><span class="stat-value">代码已生成，点击"执行代码"</span></div><div class="stat-row"><span class="stat-label">代码行数</span><span class="stat-value">' + (result.metadata?.code_lines || '-') + '</span></div><div class="stat-row"><span class="stat-label">问题类型</span><span class="stat-value">' + type + '</span></div>';
+            } else {
+                setStatus(statusPill, '生成失败', 'error');
+                showToast('error', result.error || '代码生成失败');
+            }
+        } catch {
+            setStatus(statusPill, '连接失败', 'error');
+            showToast('error', '网络错误，请检查后端连接');
+        } finally {
+            generateCodeBtn.disabled = false;
+            generateCodeBtn.innerHTML = '生成代码';
+        }
+    }
+
+    async function executeCode() {
+        if (!currentCodeId && !generatedCode) { showToast('error', '请先生成代码'); return; }
+
+        setStatus(statusPill, '执行中...', 'loading');
+        setStatus(resultStatus, '执行中...', 'loading');
+        executeCodeBtn.disabled = true;
+        executeCodeBtn.innerHTML = '<span class="spinner"></span> 执行中';
+
+        try {
+            const emrText = emrDataEl.value.trim();
+            const caseReports = emrText ? JSON.parse(emrText) : [];
+
+            const r = await fetch(API_BASE_URL + '/api/execute-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code_id: currentCodeId, patient_id: 'test-patient-123', case_reports: caseReports })
+            });
+            const result = await r.json();
+
+            if (result.success) {
+                const bundle = result.result;
+                const total = bundle.total || 0;
+                const entries = bundle.entry || [];
+                const posCount = entries.filter(e => e.resource?.interpretation?.[0]?.coding?.[0]?.code === 'POS').length;
+
+                setStatus(statusPill, '执行成功', 'success');
+                setStatus(resultStatus, posCount + ' 匹配', 'success');
+                showToast('success', '执行成功，找到 ' + posCount + ' 名符合条件的患者');
+
+                let html = '<div class="stat-row"><span class="stat-label">总资源数</span><span class="stat-value">' + total + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">匹配患者</span><span class="stat-value highlight">' + posCount + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">不匹配</span><span class="stat-value">' + (total - posCount) + '</span></div>';
+
+                if (entries.length > 0) {
+                    const jsonStr = JSON.stringify(bundle, null, 2);
+                    const truncated = jsonStr.length > 1500 ? jsonStr.substring(0, 1500) + '\n...' : jsonStr;
+                    html += '<div class="result-json">' + escapeHtml(truncated) + '</div>';
+                }
+
+                resultOutputEl.innerHTML = html;
+            } else {
+                setStatus(statusPill, '执行失败', 'error');
+                setStatus(resultStatus, '失败', 'error');
+                showToast('error', result.error || '代码执行失败');
+            }
+        } catch {
+            setStatus(statusPill, '连接失败', 'error');
+            setStatus(resultStatus, '失败', 'error');
+            showToast('error', '网络错误，请检查后端连接');
+        } finally {
+            executeCodeBtn.disabled = !generatedCode;
+            executeCodeBtn.innerHTML = '执行代码';
+        }
+    }
+
+    // Nav scroll effect
+    window.addEventListener('scroll', () => {
+        document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.animate-in').forEach(el => {
+        el.style.animationPlayState = 'paused';
+        observer.observe(el);
+    });
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+        checkBackend();
+        setInterval(checkBackend, 30000);
+    });
+</script>
+</body>
+</html>

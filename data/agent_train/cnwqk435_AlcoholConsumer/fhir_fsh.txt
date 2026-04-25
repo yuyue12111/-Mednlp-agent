@@ -1,0 +1,79 @@
+// 定义饮酒史状态代码系统
+CodeSystem: Cnwqk435AlcoholHistoryCS
+Id: cnwqk435-alcohol-history-cs
+Title: "饮酒史状态代码系统"
+Description: "用于表示饮酒史状态的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk435-alcohol-history-cs"
+* ^content = #complete
+* #no-history "无饮酒史" "患者从未饮酒或饮酒量极少"
+* #yes-history "有饮酒史" "患者有饮酒的历史"
+
+// 定义饮酒史状态值集
+ValueSet: Cnwqk435AlcoholHistoryVS
+Id: cnwqk435-alcohol-history-vs
+Title: "饮酒史状态值集"
+Description: "包含饮酒史状态的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk435-alcohol-history-vs"
+* include codes from system Cnwqk435AlcoholHistoryCS
+
+// 定义观察代码系统
+CodeSystem: Cnwqk435ObservationCS
+Id: cnwqk435-observation-cs
+Title: "观察代码系统"
+Description: "用于Observation类型的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk435-observation-cs"
+* ^content = #complete
+* #alcohol-consumption "酒精消费" "记录酒精消费的历史和摄入量"
+
+// 定义组件代码系统
+CodeSystem: Cnwqk435ComponentCS
+Id: cnwqk435-component-cs
+Title: "组件代码系统"
+Description: "用于Observation组件的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk435-component-cs"
+* ^content = #complete
+* #drinking-history-status "饮酒史状态" "饮酒史的状态"
+* #duration-of-drinking "饮酒持续时间" "饮酒的持续时间，单位年"
+* #average-alcohol-intake "平均纯酒精摄入" "平均每日纯酒精摄入量，单位克/天"
+
+// 定义Profile
+Profile: Cnwqk435AlcoholConsumption
+Parent: Observation
+Id: cnwqk435-alcohol-consumption
+Title: "酒精消费观察"
+Description: "用于记录酒精消费历史和摄入量的Profile。如果饮酒史状态为'无饮酒史'，则持续时间和摄入量组件不应存在。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk435-alcohol-consumption"
+
+* code = Cnwqk435ObservationCS#alcohol-consumption
+* code MS
+
+// 定义组件切片规则
+* component ^slicing.discriminator.type = #pattern
+* component ^slicing.discriminator.path = "code"
+* component ^slicing.rules = #open
+* component ^slicing.description = "基于代码的组件切片"
+
+// 定义组件切片
+* component contains
+    drinkingHistoryStatus 0..1 MS and
+    durationOfDrinking 0..1 MS and
+    averageAlcoholIntake 0..1 MS
+
+// 饮酒史状态组件
+* component[drinkingHistoryStatus].code = Cnwqk435ComponentCS#drinking-history-status
+* component[drinkingHistoryStatus].valueCodeableConcept from Cnwqk435AlcoholHistoryVS (required)
+* component[drinkingHistoryStatus].valueCodeableConcept MS
+
+// 饮酒持续时间组件 - 使用valueQuantity而不是valueDuration
+* component[durationOfDrinking].code = Cnwqk435ComponentCS#duration-of-drinking
+* component[durationOfDrinking].valueQuantity MS
+* component[durationOfDrinking].valueQuantity.unit = "年"
+* component[durationOfDrinking].valueQuantity.system = "http://unitsofmeasure.org"
+* component[durationOfDrinking].valueQuantity.code = #a
+
+// 平均纯酒精摄入组件
+* component[averageAlcoholIntake].code = Cnwqk435ComponentCS#average-alcohol-intake
+* component[averageAlcoholIntake].valueQuantity MS
+* component[averageAlcoholIntake].valueQuantity.unit = "克/天"
+* component[averageAlcoholIntake].valueQuantity.system = "http://unitsofmeasure.org"
+* component[averageAlcoholIntake].valueQuantity.code = #g/d

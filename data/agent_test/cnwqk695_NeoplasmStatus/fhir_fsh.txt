@@ -1,0 +1,38 @@
+// CodeSystem for neoplasm status values
+CodeSystem: Cnwqk695NeoplasmStatusCS
+Id: cnwqk695-neoplasm-status-cs
+Title: "Neoplasm Status Value CodeSystem"
+Description: "CodeSystem for neoplasm status values"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk695-neoplasm-status-cs"
+* ^status = #active
+* ^content = #complete
+* #no_evidence "无肿瘤证据"
+* #in_remission "缓解中"
+* #progressing "进展中"
+* #with_distant_metastasis "有远处转移"
+* #with_regional_metastasis "有区域转移"
+
+// ValueSet for neoplasm status values
+ValueSet: Cnwqk695NeoplasmStatusVS
+Id: cnwqk695-neoplasm-status-vs
+Title: "Neoplasm Status Value ValueSet"
+Description: "ValueSet for neoplasm status values"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk695-neoplasm-status-vs"
+* ^status = #active
+* include codes from system Cnwqk695NeoplasmStatusCS
+
+// Profile for Observation to record neoplasm status
+Profile: Cnwqk695NeoplasmStatus
+Parent: Observation
+Id: cnwqk695-neoplasm-status
+Title: "Neoplasm Status Profile"
+Description: "Profile for Observation to record neoplasm status."
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk695-neoplasm-status"
+* status 1..1
+* category 1..*
+* category = http://terminology.hl7.org/CodeSystem/observation-category#clinical "Clinical"
+* code 1..1
+* code = LOINC#88040-1 "Neoplasm status"
+* subject 1..1
+* valueCodeableConcept 1..1
+* valueCodeableConcept from Cnwqk695NeoplasmStatusVS (required)

@@ -1,0 +1,76 @@
+CodeSystem: Cnwqk475DiagnosisCS
+Id: cnwqk475-diagnosis-cs
+Title: "诊断代码系统用于脊柱源性慢性疼痛"
+Description: "自定义代码系统用于脊柱源性慢性疼痛诊断"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk475-DiagnosisCS"
+* ^content = #complete
+* #spinal_chronic_pain "脊柱源性慢性疼痛"
+
+CodeSystem: Cnwqk475CauseCS
+Id: cnwqk475-cause-cs
+Title: "原因代码系统用于脊柱疼痛"
+Description: "自定义代码系统用于脊柱疼痛原因，包括退变、损伤、炎症、畸形、肿瘤等"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk475-CauseCS"
+* ^content = #complete
+* #spinal_degeneration "脊柱退变"
+* #spinal_injury "脊柱损伤"
+* #spinal_inflammation "脊柱炎症"
+* #spinal_deformity "脊柱畸形"
+* #spinal_tumor "脊柱肿瘤"
+
+ValueSet: Cnwqk475SpinalChronicPainVS
+Id: cnwqk475-spinal-chronic-pain-vs
+Title: "脊柱源性慢性疼痛值集"
+Description: "用于脊柱源性慢性疼痛诊断的值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk475-SpinalChronicPainVS"
+* include codes from system Cnwqk475DiagnosisCS where code = #spinal_chronic_pain
+
+ValueSet: Cnwqk475SpinalCauseVS
+Id: cnwqk475-spinal-cause-vs
+Title: "脊柱原因值集"
+Description: "用于脊柱疼痛原因的值集，包括退变、损伤、炎症、畸形、肿瘤等"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk475-SpinalCauseVS"
+* include codes from system Cnwqk475CauseCS
+
+Extension: Cnwqk475PainCause
+Id: cnwqk475-pain-cause
+Title: "疼痛原因扩展"
+Description: "用于指示疼痛原因的扩展"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk475-pain-cause"
+* value[x] only CodeableConcept
+* valueCodeableConcept from Cnwqk475SpinalCauseVS (required)
+
+Extension: Cnwqk475PainDuration
+Id: cnwqk475-pain-duration
+Title: "疼痛持续时间扩展"
+Description: "用于指示疼痛持续时间的扩展"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk475-pain-duration"
+* value[x] only CodeableConcept
+* valueCodeableConcept from Cnwqk475DurationVS (required)
+
+// 添加持续时间代码系统和值集
+CodeSystem: Cnwqk475DurationCS
+Id: cnwqk475-duration-cs
+Title: "持续时间代码系统"
+Description: "自定义代码系统用于表示持续时间范围"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk475-DurationCS"
+* ^content = #complete
+* #more_than_3_months "大于等于3个月"
+
+ValueSet: Cnwqk475DurationVS
+Id: cnwqk475-duration-vs
+Title: "持续时间值集"
+Description: "用于表示持续时间范围的值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk475-DurationVS"
+* include codes from system Cnwqk475DurationCS
+
+Profile: Cnwqk475SpinalChronicPainDiagnosis
+Id: cnwqk475-spinal-chronic-pain-diagnosis
+Parent: Condition
+Title: "脊柱源性慢性疼痛诊断Profile"
+Description: "用于表示脊柱源性慢性疼痛诊断的Condition资源Profile，包括原因和持续时间"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk475-SpinalChronicPainDiagnosis"
+* code from Cnwqk475SpinalChronicPainVS (required)
+* extension contains Cnwqk475PainCause named painCause 0..1
+* extension contains Cnwqk475PainDuration named painDuration 0..1
+* extension[painCause].valueCodeableConcept from Cnwqk475SpinalCauseVS (required)

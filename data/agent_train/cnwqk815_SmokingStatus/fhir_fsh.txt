@@ -1,0 +1,32 @@
+// CodeSystem for Smoking Status
+CodeSystem: SmokingStatusCodeSystem
+Id: cnwqk815-SmokingStatusCodeSystem
+Title: "吸烟状态代码系统"
+Description: "用于表示吸烟状态的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk815-SmokingStatusCodeSystem"
+* ^content = #complete
+* #non_smoker "不吸烟"
+* #current_smoker "当前吸烟"
+* #former_smoker "以前吸烟"
+
+// ValueSet for Smoking Status
+ValueSet: SmokingStatusValueSet
+Id: cnwqk815-SmokingStatusValueSet
+Title: "吸烟状态值集"
+Description: "包含吸烟状态所有可能值的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk815-SmokingStatusValueSet"
+* include codes from system SmokingStatusCodeSystem
+
+// Profile for Smoking Status Observation
+Profile: SmokingStatusProfile
+Parent: Observation
+Id: cnwqk815-SmokingStatusProfile
+Title: "吸烟状态观察剖面"
+Description: "用于表示患者吸烟状态的观察剖面。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk815-SmokingStatusProfile"
+* status 1..1
+* code = http://loinc.org#72166-2 "吸烟状态"
+* code 1..1
+* subject 1..1
+* valueCodeableConcept 1..1
+* valueCodeableConcept from SmokingStatusValueSet (required)

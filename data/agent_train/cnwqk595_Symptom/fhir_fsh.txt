@@ -1,0 +1,39 @@
+Alias: ICD10 = http://localhost:3456/api/terminology/CodeSystem/icd10
+
+CodeSystem: Cnwqk595GerdSymptomsCS
+Id: cnwqk595-gerd-symptoms-cs
+Title: "GERD症状编码系统"
+Description: "胃食管反流病（GERD）相关症状的自定义编码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk595-gerd-symptoms-cs"
+* ^content = #complete
+* #heartburn "烧心" "胸骨后烧灼感"
+* #acid_regurgitation "泛酸" "胃酸反流到口腔或喉咙"
+* #retrosternal_burning_pain "胸骨后灼痛" "胸骨后烧灼样疼痛"
+* #coughing_when_lying_down "平卧或睡眠时呛咳" "平卧或睡眠时发生的咳嗽"
+* #throat_discomfort "咽喉不适" "喉咙不适感"
+
+// 为heartburn代码添加ICD-10映射
+* #heartburn ^property[0].code = #icd10-equivalence
+* #heartburn ^property[0].valueCode = #R12
+
+ValueSet: Cnwqk595GerdSymptomsVS
+Id: cnwqk595-gerd-symptoms-vs
+Title: "GERD症状值集"
+Description: "用于描述胃食管反流病（GERD）相关症状的值集，包含ICD-10和自定义编码。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk595-gerd-symptoms-vs"
+* include codes from system ICD10 where code = "R12"
+* include codes from system Cnwqk595GerdSymptomsCS
+
+Profile: Cnwqk595GerdSymptomsObservationProfile
+Parent: Observation
+Id: cnwqk595-gerd-symptoms-observation
+Title: "GERD症状观察量表Profile"
+Description: "用于记录胃食管反流病（GERD）相关症状的Observation Profile。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk595-gerd-symptoms-observation"
+* status MS
+* code MS
+* code from Cnwqk595GerdSymptomsVS (required)
+* subject MS
+* value[x] MS
+* value[x] only boolean
+* valueBoolean 1..1 MS

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医学NLP代码自动生成Agent - 真实系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS变量系统 - 基于DESIGN.md Apple设计规范 ===== */
+        :root {
+            /* 颜色系统 */
+            --apple-black: #000000;
+            --apple-light-gray: #f5f5f7;
+            --apple-near-black: #1d1d1f;
+            --apple-blue: #0071e3;
+            --apple-link-blue: #0066cc;
+            --apple-bright-blue: #2997ff;
+            --apple-white: #ffffff;
+            
+            /* 文本颜色 */
+            --text-primary-light: #1d1d1f;
+            --text-primary-dark: #ffffff;
+            --text-secondary-light: rgba(0, 0, 0, 0.8);
+            --text-secondary-dark: rgba(255, 255, 255, 0.8);
+            --text-tertiary-light: rgba(0, 0, 0, 0.48);
+            --text-tertiary-dark: rgba(255, 255, 255, 0.48);
+            
+            /* 表面颜色 */
+            --surface-dark-1: #272729;
+            --surface-dark-2: #262628;
+            --surface-dark-3: #28282a;
+            --surface-dark-4: #2a2a2d;
+            --surface-dark-5: #242426;
+            
+            /* 按钮状态 */
+            --button-active: #ededf2;
+            --button-default-light: #fafafc;
+            --overlay: rgba(210, 210, 215, 0.64);
+            --white-32: rgba(255, 255, 255, 0.32);
+            
+            /* 阴影 */
+            --card-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0px;
+            
+            /* 字体系统 */
+            --font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-text: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-fallback: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            /* 间距系统 (8px基础单位) */
+            --space-1: 8px;
+            --space-2: 16px;
+            --space-3: 24px;
+            --space-4: 32px;
+            --space-5: 40px;
+            --space-6: 48px;
+            --space-8: 64px;
+            --space-10: 80px;
+            
+            /* 圆角 */
+            --radius-small: 8px;
+            --radius-medium: 12px;
+            --radius-large: 18px;
+            --radius-xlarge: 24px;
+            
+            /* 过渡动画 */
+            --transition-fast: 0.2s ease;
+            --transition-medium: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+        
+        /* ===== 基础样式 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-fallback);
+            background: var(--apple-light-gray);
+            color: var(--text-primary-light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-4);
+        }
+        
+        /* ===== 头部样式 ===== */
+        .header {
+            background: var(--apple-white);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: var(--space-3) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .logo-icon {
+            color: var(--apple-blue);
+            font-size: 24px;
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--apple-near-black);
+        }
+        
+        .logo-subtext {
+            font-size: 12px;
+            color: var(--text-tertiary-light);
+            margin-left: var(--space-1);
+        }
+        
+        /* ===== 主内容区 ===== */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+            margin-top: var(--space-4);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ===== 卡片样式 ===== */
+        .card {
+            background: var(--apple-white);
+            border-radius: var(--radius-large);
+            padding: var(--space-4);
+            box-shadow: var(--card-shadow);
+            transition: transform var(--transition-medium);
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+            padding-bottom: var(--space-2);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--apple-near-black);
+        }
+        
+        .card-icon {
+            color: var(--apple-blue);
+            font-size: 20px;
+        }
+        
+        /* ===== 表单样式 ===== */
+        .form-group {
+            margin-bottom: var(--space-3);
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-1);
+            font-weight: 500;
+            color: var(--text-secondary-light);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: var(--space-2);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-medium);
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            transition: border-color var(--transition-fast);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--apple-blue);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: var(--space-2);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-medium);
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            background: var(--apple-white);
+            cursor: pointer;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--apple-blue);
+        }
+        
+        /* ===== 按钮样式 ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            padding: var(--space-2) var(--space-3);
+            border: none;
+            border-radius: var(--radius-medium);
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: var(--apple-blue);
+            color: var(--apple-white);
+        }
+        
+        .btn-primary:hover {
+            background: var(--apple-link-blue);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: var(--button-default-light);
+            color: var(--text-primary-light);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--button-active);
+        }
+        
+        .btn-success {
+            background: #34c759;
+            color: var(--apple-white);
+        }
+        
+        .btn-success:hover {
+            background: #2db34a;
+            transform: translateY(-1px);
+        }
+        
+        .btn-danger {
+            background: #ff3b30;
+            color: var(--apple-white);
+        }
+        
+        .btn-danger:hover {
+            background: #e02c22;
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-3);
+        }
+        
+        /* ===== 代码编辑器样式 ===== */
+        .code-editor {
+            background: #1e1e1e;
+            border-radius: var(--radius-medium);
+            overflow: hidden;
+            margin-top: var(--space-2);
+        }
+        
+        .code-header {
+            background: #2d2d2d;
+            padding: var(--space-2) var(--space-3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ccc;
+            font-size: 12px;
+        }
+        
+        .code-content {
+            padding: var(--space-3);
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #d4d4d4;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .code-content pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        /* ===== 结果展示样式 ===== */
+        .result-container {
+            background: var(--apple-white);
+            border-radius: var(--radius-medium);
+            padding: var(--space-3);
+            margin-top: var(--space-2);
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-item {
+            padding: var(--space-2);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-key {
+            font-weight: 600;
+            color: var(--apple-blue);
+            margin-right: var(--space-1);
+        }
+        
+        .result-value {
+            color: var(--text-secondary-light);
+        }
+        
+        /* ===== 状态指示器 ===== */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-success {
+            background: rgba(52, 199, 89, 0.1);
+            color: #34c759;
+        }
+        
+        .status-warning {
+            background: rgba(255, 149, 0, 0.1);
+            color: #ff9500;
+        }
+        
+        .status-error {
+            background: rgba(255, 59, 48, 0.1);
+            color: #ff3b30;
+        }
+        
+        .status-info {
+            background: rgba(0, 122, 255, 0.1);
+            color: #007aff;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        
+        .status-success .status-dot {
+            background: #34c759;
+        }
+        
+        .status-warning .status-dot {
+            background: #ff9500;
+        }
+        
+        .status-error .status-dot {
+            background: #ff3b30;
+        }
+        
+        .status-info .status-dot {
+            background: #007aff;
+        }
+        
+        /* ===== 加载动画 ===== */
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-top-color: var(--apple-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ===== 消息提示 ===== */
+        .message {
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-medium);
+            margin-bottom: var(--space-2);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .message-success {
+            background: rgba(52, 199, 89, 0.1);
+            color: #2d9c4d;
+            border: 1px solid rgba(52, 199, 89, 0.2);
+        }
+        
+        .message-error {
+            background: rgba(255, 59, 48, 0.1);
+            color: #d32f2f;
+            border: 1px solid rgba(255, 59, 48, 0.2);
+        }
+        
+        .message-info {
+            background: rgba(0, 122, 255, 0.1);
+            color: #007aff;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+        }
+        
+        /* ===== 页脚 ===== */
+        .footer {
+            margin-top: var(--space-6);
+            padding: var(--space-4) 0;
+            text-align: center;
+            color: var(--text-tertiary-light);
+            font-size: 12px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-3);
+            margin-top: var(--space-2);
+        }
+        
+        .footer-link {
+            color: var(--text-tertiary-light);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        
+        .footer-link:hover {
+            color: var(--apple-blue);
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-robot logo-icon"></i>
+                <div>
+                    <div class="logo-text">医学NLP代码自动生成Agent</div>
+                    <div class="logo-subtext">基于AI的临床病历分析与FHIR标准转换</div>
+                </div>
+            </div>
+            <div class="status-indicator status-info" id="apiStatus">
+                <span class="status-dot"></span>
+                <span>后端连接中...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container">
+        <div class="main-content">
+            <!-- 左侧：输入区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">临床查询条件</h2>
+                    <i class="fas fa-stethoscope card-icon"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">问题类型</label>
+                    <select class="form-select" id="problemType">
+                        <option value="age">年龄筛选</option>
+                        <option value="smoking">吸烟状态</option>
+                        <option value="surgery">手术筛选</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">临床查询条件</label>
+                    <input type="text" class="form-control" id="clinicalQuery" 
+                           placeholder="例如：年龄＜75岁、每日吸烟＞5支、肛门手术患者" 
+                           value="年龄＜75岁">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">病历数据（JSON格式）</label>
+                    <textarea class="form-control" id="emrData" rows="6" placeholder="输入病历数据或使用示例数据">
+[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "患者基本信息：年龄68岁，性别男。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "基本信息"
+  },
+  {
+    "text": "患者80岁，有高血压病史。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "既往史"
+  }
+]</textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary

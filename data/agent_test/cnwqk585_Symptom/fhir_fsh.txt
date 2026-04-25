@@ -1,0 +1,43 @@
+// 别名定义
+Alias: ICD10 = http://localhost:3456/api/terminology/CodeSystem/icd10
+Alias: SymptomComponentCS = http://localhost:3456/api/terminology/CodeSystem/cnwqk585-symptom-component-cs
+Alias: UCUM = http://unitsofmeasure.org
+
+// ValueSet for low back pain symptom code from ICD-10
+ValueSet: LowBackPainVS
+Id: cnwqk585-low-back-pain-vs
+Title: "腰痛值集"
+Description: "ICD-10中腰痛症状代码的值集"
+* include codes from system ICD10 where code = "M54.5"
+
+// CodeSystem for observation component codes for symptoms
+CodeSystem: SymptomComponentCS
+Id: cnwqk585-symptom-component-cs
+Title: "症状组件代码系统"
+Description: "用于症状观察组件代码的代码系统"
+* #duration "症状持续时间" "症状持续的时间长度"
+
+// ValueSet for symptom duration component code
+ValueSet: SymptomDurationComponentVS
+Id: cnwqk585-symptom-duration-component-vs
+Title: "症状持续时间组件值集"
+Description: "症状持续时间组件代码的值集"
+* include codes from system SymptomComponentCS where code = "duration"
+
+// Profile for recording symptoms with duration
+Profile: SymptomProfile
+Parent: Observation
+Id: cnwqk585-symptom-profile
+Title: "症状档案"
+Description: "用于记录带有持续时间的症状的档案"
+* code 1..1
+* code from LowBackPainVS (required)
+* component 1..*
+* component.code 1..1
+* component.code from SymptomDurationComponentVS (required)
+* component.valueQuantity 1..1
+* component.valueQuantity.value 1..1
+* component.valueQuantity.value ^minValueQuantity = 3 'mo' "月"
+* component.valueQuantity.unit = "月"
+* component.valueQuantity.system = "http://unitsofmeasure.org"
+* component.valueQuantity.code = #mo

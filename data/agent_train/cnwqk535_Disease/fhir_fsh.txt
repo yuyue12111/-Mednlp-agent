@@ -1,0 +1,14 @@
+ValueSet: Cnwqk535MentalIllnessValueSet
+Id: cnwqk535-mental-illness-value-set
+Title: "精神疾病值集"
+Description: "包含ICD-10中精神疾病（F00-F99）的代码值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk535-mental-illness-value-set"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept is-a "F00" // 包含所有F开头的代码
+
+Profile: Cnwqk535MentalIllnessConditionProfile
+Id: cnwqk535-mental-illness-condition-profile
+Parent: Condition
+Title: "精神疾病条件Profile"
+Description: "用于表示精神疾病的Condition资源Profile，约束code必须使用ICD-10精神疾病值集中的代码。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk535-mental-illness-condition-profile"
+* code from Cnwqk535MentalIllnessValueSet (required)

@@ -1,0 +1,83 @@
+// 自定义T分期编码系统
+CodeSystem: TStageCS
+Id: cnwqk725-TStageCS
+Title: "T分期编码系统"
+Description: "自定义T分期编码系统，用于肿瘤T分期"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk725-TStageCS"
+* ^content = #complete
+* #T2 "T2期" "肿瘤侵犯肌层"
+* #T3 "T3期" "肿瘤侵犯膀胱周围组织"
+* #T4 "T4期" "肿瘤侵犯邻近器官"
+
+// T分期值集，包含T2期及以上
+ValueSet: TStageVS
+Id: cnwqk725-TStageVS
+Title: "T分期值集"
+Description: "T2期及以上的T分期值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk725-TStageVS"
+* include codes from system TStageCS
+
+// 膀胱癌ICD-10值集
+ValueSet: BladderCancerICD10VS
+Id: cnwqk725-BladderCancerICD10VS
+Title: "膀胱癌ICD-10值集"
+Description: "ICD-10膀胱癌编码值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk725-BladderCancerICD10VS"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10
+  // 明确列出所有膀胱癌相关ICD-10代码
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.0"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.1"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.2"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.3"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.4"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.5"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.6"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.7"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.8"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = "C67.9"
+
+// 膀胱部位ICD-O-3值集
+ValueSet: BladderTopographyVS
+Id: cnwqk725-BladderTopographyVS
+Title: "膀胱部位值集"
+Description: "ICD-O-3膀胱部位编码值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk725-BladderTopographyVS"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where concept = "C67.9"
+
+// 尿路上皮癌ICD-O-3值集
+ValueSet: UrothelialCarcinomaICDO3VS
+Id: cnwqk725-UrothelialCarcinomaICDO3VS
+Title: "尿路上皮癌值集"
+Description: "ICD-O-3尿路上皮癌形态学编码值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk725-UrothelialCarcinomaICDO3VS"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where concept = "8120/3"
+
+// 组织学扩展
+Extension: HistologyExtension
+Id: cnwqk725-HistologyExtension
+Title: "组织学扩展"
+Description: "用于记录组织学形态的扩展"
+* ^url = "http://localhost:3456/api/terminology/Extension/cnwqk725-HistologyExtension"
+* value[x] only CodeableConcept
+* valueCodeableConcept from UrothelialCarcinomaICDO3VS
+
+// T分期扩展
+Extension: TStageExtension
+Id: cnwqk725-TStageExtension
+Title: "T分期扩展"
+Description: "用于记录T分期的扩展"
+* ^url = "http://localhost:3456/api/terminology/Extension/cnwqk725-TStageExtension"
+* value[x] only CodeableConcept
+* valueCodeableConcept from TStageVS
+
+// 肿瘤状态Profile
+Profile: NeoplasmStatusProfile
+Id: cnwqk725-NeoplasmStatusProfile
+Title: "肿瘤状态Profile"
+Description: "用于表示肌层浸润性膀胱尿路上皮癌（T2期及以上）的Condition Profile"
+Parent: Condition
+* code from BladderCancerICD10VS (required)
+* bodySite from BladderTopographyVS (required)
+* extension contains
+    HistologyExtension named histology 1..1 MS and
+    TStageExtension named tstage 1..1 MS

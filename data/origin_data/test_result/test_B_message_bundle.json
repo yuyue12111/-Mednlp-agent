@@ -1,0 +1,29 @@
+{
+  "resourceType": "Bundle",
+  "type": "message",
+  "total": 1,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "MessageHeader",
+        "id": "7492db62-b98c-11f0-b2e5-f215ed17d155",
+        "text": {
+          "status": "generated",
+          "div": "<div>This message is a request for the execution of the NLP codes and the evaluaion.</div>"
+        },
+        "eventCoding": {
+          "system": "chip2025.cn.medcodegpt.www",
+          "code": "library-publish",
+          "display": "library-publish"
+        },
+        "source": {
+          "name": "哈神功233",
+          "software": "CNWQK",
+          "version": "1.0"
+        }
+      }
+    }
+    
+    
+  ]
+}

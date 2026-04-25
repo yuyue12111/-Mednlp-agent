@@ -1,0 +1,54 @@
+Alias: LONC = http://loinc.org
+Alias: OBS-CATEGORY = http://terminology.hl7.org/CodeSystem/observation-category
+
+CodeSystem: Cnwqk845_FunctionStatusCS
+Id: Cnwqk845-FunctionStatusCS
+Title: "Function Status CodeSystem"
+Description: "代码系统用于表示器官功能状态（正常或不全）。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk845-FunctionStatusCS"
+* ^status = #active
+* ^content = #complete
+* #normal "正常" "器官功能正常。"
+* #insufficiency "不全" "器官功能不全。"
+
+ValueSet: Cnwqk845_FunctionStatusVS
+Id: Cnwqk845-FunctionStatusVS
+Title: "Function Status ValueSet"
+Description: "值集用于表示器官功能状态（正常或不全）。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk845-FunctionStatusVS"
+* ^status = #active
+* include codes from system Cnwqk845_FunctionStatusCS
+
+Profile: Cnwqk845_LiverFunctionStatus
+Parent: Observation
+Id: cnwqk845-LiverFunctionStatus
+Title: "Liver Function Status Profile"
+Description: "用于记录肝功能状态的Profile。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk845-LiverFunctionStatus"
+* status 1..1
+* category 1..*
+* category = OBS-CATEGORY#laboratory "Laboratory"
+* code = LONC#LP15091-9
+* code.text = "肝功能"
+* subject 1..1
+* effective[x] 1..1
+* valueCodeableConcept 1..1
+* valueCodeableConcept from Cnwqk845_FunctionStatusVS (required)
+* valueCodeableConcept.text ^short = "功能状态文本"
+
+Profile: Cnwqk845_RenalFunctionStatus
+Parent: Observation
+Id: cnwqk845-RenalFunctionStatus
+Title: "Renal Function Status Profile"
+Description: "用于记录肾功能状态的Profile。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk845-RenalFunctionStatus"
+* status 1..1
+* category 1..*
+* category = OBS-CATEGORY#laboratory "Laboratory"
+* code = LONC#LP15092-7
+* code.text = "肾功能"
+* subject 1..1
+* effective[x] 1..1
+* valueCodeableConcept 1..1
+* valueCodeableConcept from Cnwqk845_FunctionStatusVS (required)
+* valueCodeableConcept.text ^short = "功能状态文本"

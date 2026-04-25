@@ -1,0 +1,63 @@
+// 定义CT程序代码的CodeSystem
+CodeSystem: Cnwqk455CTProcedureCodes
+Id: cnwqk455-ct-procedure-codes
+Title: "CT Procedure Codes"
+Description: "Custom CodeSystem for CT procedure codes."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk455-ct-procedure-codes"
+* ^content = #complete
+* #chest-ct-with-contrast "胸部对比增强CT"
+
+// 定义身体部位的CodeSystem
+CodeSystem: Cnwqk455BodySites
+Id: cnwqk455-body-sites
+Title: "Body Sites"
+Description: "Custom CodeSystem for body sites."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk455-body-sites"
+* ^content = #complete
+* #chest "胸部"
+
+// 定义CT程序值集
+ValueSet: Cnwqk455CTProcedureValueSet
+Id: cnwqk455-ct-procedure-valueset
+Title: "CT Procedure Value Set"
+Description: "Value set for CT procedures."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk455-ct-procedure-valueset"
+* include codes from system Cnwqk455CTProcedureCodes
+
+// 定义身体部位值集
+ValueSet: Cnwqk455BodySiteValueSet
+Id: cnwqk455-body-site-valueset
+Title: "Body Site Value Set"
+Description: "Value set for body sites."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk455-body-site-valueset"
+* include codes from system Cnwqk455BodySites
+
+// 定义对比剂使用扩展
+Extension: Cnwqk455ContrastUsed
+Id: cnwqk455-contrast-used
+Title: "Contrast Used"
+Description: "Indicates whether contrast agent was used."
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk455-contrast-used"
+* value[x] only boolean
+
+// 定义术前指示扩展
+Extension: Cnwqk455PreoperativeIndicator
+Id: cnwqk455-preoperative-indicator
+Title: "Preoperative Indicator"
+Description: "Indicates whether the procedure was performed preoperative."
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk455-preoperative-indicator"
+* value[x] only boolean
+
+// 定义Procedure Profile
+Profile: Cnwqk455PreoperativeChestCTWithContrastProfile
+Parent: Procedure
+Id: cnwqk455-preoperative-chest-ct-with-contrast-profile
+Title: "Preoperative Chest CT with Contrast Profile"
+Description: "Profile for Procedure of preoperative chest CT with contrast."
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk455-preoperative-chest-ct-with-contrast-profile"
+* code from Cnwqk455CTProcedureValueSet (required)
+* bodySite from Cnwqk455BodySiteValueSet (required)
+* extension contains Cnwqk455ContrastUsed named contrastUsed 1..1
+* extension contains Cnwqk455PreoperativeIndicator named preoperativeIndicator 1..1
+* extension[contrastUsed].valueBoolean = true
+* extension[preoperativeIndicator].valueBoolean = true

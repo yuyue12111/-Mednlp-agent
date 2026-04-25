@@ -1,0 +1,25 @@
+// CodeSystem Definition
+CodeSystem: Cnwqk765HistoryCodeSystem
+Id: cnwqk765-history-codesystem
+Title: "History Code System for Suffocation and Hypoxia"
+Description: "自定义编码系统用于窒息和缺氧病史"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk765-history-codesystem"
+* ^content = #complete
+* #suffocation "窒息"
+* #hypoxia "缺氧"
+
+// ValueSet Definition
+ValueSet: Cnwqk765HistoryValueSet
+Id: cnwqk765-history-valueset
+Title: "ValueSet for History of Suffocation and Hypoxia"
+Description: "窒息和缺氧病史值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk765-history-valueset"
+* include codes from system Cnwqk765HistoryCodeSystem
+
+// Profile Definition
+Profile: Cnwqk765ConditionHistory
+Parent: Condition
+Id: cnwqk765-condition-history
+Title: "Condition History Profile for Suffocation and Hypoxia"
+Description: "用于记录窒息和缺氧病史的Condition Profile"
+* code from Cnwqk765HistoryValueSet (required)

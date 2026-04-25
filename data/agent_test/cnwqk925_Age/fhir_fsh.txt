@@ -1,0 +1,9 @@
+// 定义ResearchSubject Profile，确保必须引用Patient资源
+Profile: Cnwqk925ResearchSubject
+Parent: ResearchSubject
+Id: cnwqk925-researchsubject
+Title: "ResearchSubject Profile for Age Condition"
+Description: "用于确保ResearchSubject必须引用Patient资源的Profile，以支持基于年龄的查询。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk925-ResearchSubject"
+* individual 1..1 MS
+* individual only Reference(Patient)

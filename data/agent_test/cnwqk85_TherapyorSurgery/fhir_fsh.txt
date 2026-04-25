@@ -1,0 +1,88 @@
+// 扩展定义：手术优先级
+Extension:  cnwqk85-procedure-priority
+Id:         cnwqk85-procedure-priority
+Title:      "手术优先级扩展"
+Description: "描述手术紧急程度"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk85-procedure-priority"
+* value[x] only CodeableConcept
+* valueCodeableConcept from cnwqk85-priority-values (required)
+
+// 扩展定义：手术入路
+Extension:  cnwqk85-surgical-approach
+Id:         cnwqk85-surgical-approach
+Title:      "手术入路扩展"
+Description: "描述手术技术方法"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk85-surgical-approach"
+* value[x] only CodeableConcept
+* valueCodeableConcept from cnwqk85-approach-values (required)
+
+// 值集：手术优先级
+ValueSet:   cnwqk85-priority-values
+Id:         cnwqk85-priority-values
+Title:      "手术优先级值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk85-priority-values"
+* include codes from system cnwqk85-priority-codes
+
+// 值集：手术入路
+ValueSet:   cnwqk85-approach-values
+Id:         cnwqk85-approach-values
+Title:      "手术入路值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk85-approach-values"
+* include codes from system cnwqk85-approach-codes
+
+// 值集：手术类型
+ValueSet:   cnwqk85-procedure-code-values
+Id:         cnwqk85-procedure-code-values
+Title:      "肺手术类型值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk85-procedure-code-values"
+* include codes from system cnwqk85-procedure-codes
+
+// 值集：解剖部位
+ValueSet:   cnwqk85-body-site-values
+Id:         cnwqk85-body-site-values
+Title:      "肺部解剖位置值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk85-body-site-values"
+* include codes from system cnwqk85-body-site-codes
+
+// 代码系统：手术优先级
+CodeSystem: cnwqk85-priority-codes
+Id:         cnwqk85-priority-codes
+Title:      "手术优先级代码系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk85-priority-codes"
+* #elective "择期手术" "计划性非急诊手术"
+
+// 代码系统：手术入路
+CodeSystem: cnwqk85-approach-codes
+Id:         cnwqk85-approach-codes
+Title:      "手术入路代码系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk85-approach-codes"
+* #thoracoscopic "胸腔镜" "微创内窥镜手术技术"
+
+// 代码系统：手术类型
+CodeSystem: cnwqk85-procedure-codes
+Id:         cnwqk85-procedure-codes
+Title:      "肺手术代码系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk85-procedure-codes"
+* #pulmonary-lobectomy "肺切除术" "切除肺叶的外科手术"
+
+// 代码系统：解剖部位
+CodeSystem: cnwqk85-body-site-codes
+Id:         cnwqk85-body-site-codes
+Title:      "肺部解剖代码系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk85-body-site-codes"
+* #lung "肺" "呼吸器官"
+
+// 资源画像：肺切除术
+Profile:    cnwqk85-lung-resection-profile
+Parent:     Procedure
+Id:         cnwqk85-lung-resection
+Title:      "胸腔镜肺切除术画像"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk85-lung-resection"
+* status = #planned (exactly)
+* category 1..1
+* code from cnwqk85-procedure-code-values (required)
+* code ^short = "必须使用肺切除术标准编码"
+* bodySite from cnwqk85-body-site-values (required)
+* extension contains
+    cnwqk85-procedure-priority named priority 1..1 and
+    cnwqk85-surgical-approach named approach 1..1

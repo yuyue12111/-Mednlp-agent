@@ -1,0 +1,56 @@
+// 定义吸烟相关代码系统
+CodeSystem: CNWQK295SmokingCS
+Id: cnwqk295-smokingcs
+Title: "吸烟相关代码系统"
+Description: "用于吸烟相关观察的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk295-smokingcs"
+* ^content = #complete
+* #smoking-status-detail "吸烟状态详细"
+* #number-of-cigarettes-per-day "每天吸烟支数"
+* #smoking-cessation-guarantee "戒烟保证"
+
+// 定义戒烟保证代码系统
+CodeSystem: CNWQK295GuaranteeCS
+Id: cnwqk295-guaranteecs
+Title: "戒烟保证代码系统"
+Description: "用于戒烟保证值的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk295-guaranteecs"
+* ^content = #complete
+* #can-guarantee "能保证停止吸烟"
+* #cannot-guarantee "不能保证停止吸烟"
+
+// 定义戒烟保证值集
+ValueSet: CNWQK295GuaranteeVS
+Id: cnwqk295-guaranteevs
+Title: "戒烟保证值集"
+Description: "用于戒烟保证的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk295-guaranteevs"
+* include codes from system CNWQK295GuaranteeCS
+
+// 定义吸烟状态Profile
+Profile: CNWQK295SmokingStatus
+Parent: Observation
+Id: cnwqk295-smokingstatus
+Title: "吸烟状态详细Profile"
+Description: "用于记录详细吸烟状态的Profile，包括每天吸烟支数和戒烟保证。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk295-smokingstatus"
+* status 1..1
+* code 1..1
+* code = CNWQK295SmokingCS#smoking-status-detail "吸烟状态详细"
+* subject 1..1
+* effectivePeriod 1..1
+* component 2..*
+* component ^slicing.discriminator.type = #pattern
+* component ^slicing.discriminator.path = "code"
+* component ^slicing.rules = #open
+* component ^slicing.ordered = false
+* component contains
+    cigarettesPerDay 1..1 and
+    cessationGuarantee 1..1
+
+* component[cigarettesPerDay].code = CNWQK295SmokingCS#number-of-cigarettes-per-day "每天吸烟支数"
+* component[cigarettesPerDay].valueQuantity 1..1
+
+* component[cessationGuarantee].code = CNWQK295SmokingCS#smoking-cessation-guarantee "戒烟保证"
+* component[cessationGuarantee].valueCodeableConcept 1..1
+* component[cessationGuarantee].valueCodeableConcept from CNWQK295GuaranteeVS

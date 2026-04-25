@@ -1,0 +1,59 @@
+// 首先定义ConsentScope值集，因为它是FHIR标准值集但需要明确引用
+ValueSet: ConsentScopeVS
+Id: consent-scope-vs
+Title: "Consent Scope Value Set"
+Description: "FHIR标准中Consent.scope字段使用的值集"
+* ^url = "http://hl7.org/fhir/ValueSet/consent-scope"
+* include codes from system http://terminology.hl7.org/CodeSystem/consentscope
+
+// 定义新的CodeSystem用于区分同意类别
+CodeSystem:  Cnwqk395ResearchConsentCategoryCS
+Id:          cnwqk395-research-consent-category
+Title:       "研究同意类别代码系统 (Cnwqk395 Research Consent Category Code System)"
+Description: "用于描述临床研究中获得的同意类型的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk395-research-consent-category"
+* ^content = #complete
+* #study-consent "研究知情同意" "患者同意参与本研究项目。"
+* #bio-specimen "生物标本使用同意" "患者同意将其生物标本用于本研究。"
+* #future-use "未来研究使用同意" "患者同意将其数据或标本用于未来其他相关研究。"
+
+// 基于新CodeSystem定义ValueSet
+ValueSet:    Cnwqk395ResearchConsentCategoryVS
+Id:          cnwqk395-research-consent-category-vs
+Title:       "研究同意类别值集 (Cnwqk395 Research Consent Category Value Set)"
+Description: "包含临床研究中可能获得的同意类型的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk395-research-consent-category-vs"
+* include codes from system Cnwqk395ResearchConsentCategoryCS
+
+// 定义Consent Profile，约束category必须使用我们自定义的值集
+Profile:     Cnwqk395ResearchInformedConsent
+Id:          cnwqk395-research-informed-consent
+Parent:      Consent
+Title:       "研究知情同意书 (Cnwqk395 Research Informed Consent Profile)"
+Description: "用于记录患者自愿加入临床研究并签署知情同意书情况的Profile。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk395-research-informed-consent"
+
+* status 1..1 MS
+* status = #active // 固定为"active"，表示同意已生效
+
+* scope 1..1 MS
+* scope = http://terminology.hl7.org/CodeSystem/consentscope#research // 使用完整的URI引用
+
+* category 1..* MS
+* category from Cnwqk395ResearchConsentCategoryVS (required) // 关键约束：类别必须来自我们自定义的值集
+* category ^slicing.discriminator.type = #pattern
+* category ^slicing.discriminator.path = "$this"
+* category ^slicing.rules = #open
+* category contains studyConsent 1..1 MS // 必须包含一个"研究知情同意"类别
+* category[studyConsent] = Cnwqk395ResearchConsentCategoryCS#study-consent
+
+* policy 1..1 MS
+* policy ^short = "指向已签署的知情同意书文件"
+* policy ^definition = "本研究伦理委员会批准的知情同意书文件的标识或直接链接。"
+
+* sourceAttachment 1..1 MS
+* sourceAttachment ^short = "已签署的知情同意书扫描件"
+* sourceAttachment.contentType 1..1 MS
+* sourceAttachment.contentType = #application/pdf // 约束来源文件类型为PDF
+* sourceAttachment.title 1..1 MS
+* sourceAttachment.title = "知情同意书"

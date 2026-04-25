@@ -1,0 +1,33 @@
+// CodeSystem for observation code
+CodeSystem: Cnwqk905ObservationCodeCs
+Id: cnwqk905-observation-code-cs
+Title: "Observation Code CodeSystem"
+Description: "CodeSystem for observation codes in Chinese."
+* #gender "性别"
+
+// CodeSystem for gender values
+CodeSystem: Cnwqk905GenderCs
+Id: cnwqk905-gender-cs
+Title: "Gender CodeSystem"
+Description: "CodeSystem for gender values in Chinese."
+* #male "男性"
+* #female "女性"
+* #other "其他"
+* #unknown "未知"
+
+// ValueSet for gender values
+ValueSet: Cnwqk905GenderVs
+Id: cnwqk905-gender-vs
+Title: "Gender ValueSet"
+Description: "ValueSet for gender values in Chinese."
+* include codes from system Cnwqk905GenderCs
+
+// Observation Profile for gender
+Profile: Cnwqk905GenderObservation
+Parent: Observation
+Id: cnwqk905-gender-observation
+Title: "Gender Observation"
+Description: "Profile for gender observation."
+* code = Cnwqk905ObservationCodeCs#gender "性别"
+* valueCodeableConcept only CodeableConcept
+* valueCodeableConcept from Cnwqk905GenderVs (required)

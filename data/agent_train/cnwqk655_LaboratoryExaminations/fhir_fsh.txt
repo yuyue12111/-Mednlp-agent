@@ -1,0 +1,31 @@
+// CodeSystem for Right Heart Catheterization
+CodeSystem: Cnwqk655RightHeartCatheterizationCodeSystem
+Id: cnwqk655-RightHeartCatheterizationCodeSystem
+Title: "右心导管检查代码系统"
+Description: "自定义代码系统，用于表示右心导管检查程序。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk655-RightHeartCatheterizationCodeSystem"
+* ^status = #active
+* ^content = #complete
+* #right_heart_catheterization "右心导管检查" "一种通过静脉插入导管到右心腔的侵入性诊断程序，用于测量右心压力、血氧饱和度和心脏输出量。"
+
+// ValueSet for Right Heart Catheterization
+ValueSet: Cnwqk655RightHeartCatheterizationValueSet
+Id: cnwqk655-RightHeartCatheterizationValueSet
+Title: "右心导管检查值集"
+Description: "包含右心导管检查程序代码的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk655-RightHeartCatheterizationValueSet"
+* ^status = #active
+* include codes from system Cnwqk655RightHeartCatheterizationCodeSystem
+
+// Profile for Procedure to represent right heart catheterization
+Profile: Cnwqk655RightHeartCatheterizationProfile
+Parent: Procedure
+Id: cnwqk655-RightHeartCatheterizationProfile
+Title: "右心导管检查规范"
+Description: "用于表示右心导管检查的Procedure资源规范。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk655-RightHeartCatheterizationProfile"
+* status 1..1 MS
+* code 1..1 MS
+* code from Cnwqk655RightHeartCatheterizationValueSet (required)
+* subject 1..1 MS
+* subject only Reference(Patient)

@@ -1,0 +1,42 @@
+CodeSystem: cnwqk495ObservationTypesCS
+Id: cnwqk495-ObservationTypesCS
+Title: "观察类型代码系统"
+Description: "用于表示观察类型的自定义代码系统。"
+* #pathological-diagnosis "病理诊断"
+
+CodeSystem: cnwqk495MethodsCS
+Id: cnwqk495-MethodsCS
+Title: "方法代码系统"
+Description: "用于表示诊断方法的自定义代码系统。"
+* #pathological-exam "病理学检查"
+
+ValueSet: cnwqk495ObservationTypesVS
+Id: cnwqk495-ObservationTypesVS
+Title: "观察类型值集"
+Description: "包含病理诊断类型的值集。"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk495-ObservationTypesCS
+
+ValueSet: cnwqk495MethodsVS
+Id: cnwqk495-MethodsVS
+Title: "方法值集"
+Description: "包含病理学检查方法的值集。"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk495-MethodsCS
+
+ValueSet: cnwqk495LymphomaVS
+Id: cnwqk495-LymphomaVS
+Title: "淋巴瘤诊断值集"
+Description: "包含弥漫大B细胞淋巴瘤的ICD-10和ICD-O-3代码的值集。"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where code = "C83.3"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where code = "9680/3"
+
+Profile: cnwqk495PathologicalDiagnosisObservation
+Parent: Observation
+Id: cnwqk495-PathologicalDiagnosisObservation
+Title: "病理诊断观察"
+Description: "用于表示病理诊断的Observation Profile。"
+* code 1..1
+* code from cnwqk495ObservationTypesVS (required)
+* valueCodeableConcept 1..1
+* valueCodeableConcept from cnwqk495LymphomaVS (required)
+* method 1..1
+* method from cnwqk495MethodsVS (required)

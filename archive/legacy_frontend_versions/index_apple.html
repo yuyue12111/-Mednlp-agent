@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医学NLP代码自动生成Agent - Apple设计风格</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS变量系统 - 基于DESIGN.md Apple设计规范 ===== */
+        :root {
+            /* 颜色系统 - 基于DESIGN.md第2章 */
+            --apple-black: #000000;
+            --apple-light-gray: #f5f5f7;
+            --apple-near-black: #1d1d1f;
+            --apple-blue: #0071e3;
+            --apple-link-blue: #0066cc;
+            --apple-bright-blue: #2997ff;
+            --apple-white: #ffffff;
+            
+            /* 文本颜色 */
+            --text-primary-light: #1d1d1f;
+            --text-primary-dark: #ffffff;
+            --text-secondary-light: rgba(0, 0, 0, 0.8);
+            --text-secondary-dark: rgba(255, 255, 255, 0.8);
+            --text-tertiary-light: rgba(0, 0, 0, 0.48);
+            --text-tertiary-dark: rgba(255, 255, 255, 0.48);
+            
+            /* 表面颜色 */
+            --surface-dark-1: #272729;
+            --surface-dark-2: #262628;
+            --surface-dark-3: #28282a;
+            --surface-dark-4: #2a2a2d;
+            --surface-dark-5: #242426;
+            
+            /* 按钮状态 */
+            --button-active: #ededf2;
+            --button-default-light: #fafafc;
+            --overlay: rgba(210, 210, 215, 0.64);
+            --white-32: rgba(255, 255, 255, 0.32);
+            
+            /* 阴影 */
+            --card-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0px;
+            
+            /* 字体系统 - 基于DESIGN.md第3章 */
+            --font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-text: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-fallback: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            /* 间距系统 - 基于DESIGN.md第5章 (8px基础单位) */
+            --spacing-2: 2px;
+            --spacing-4: 4px;
+            --spacing-5: 5px;
+            --spacing-6: 6px;
+            --spacing-7: 7px;
+            --spacing-8: 8px;
+            --spacing-9: 9px;
+            --spacing-10: 10px;
+            --spacing-11: 11px;
+            --spacing-14: 14px;
+            --spacing-15: 15px;
+            --spacing-17: 17px;
+            --spacing-20: 20px;
+            --spacing-24: 24px;
+            --spacing-32: 32px;
+            --spacing-40: 40px;
+            --spacing-48: 48px;
+            --spacing-56: 56px;
+            --spacing-64: 64px;
+            --spacing-80: 80px;
+            
+            /* 圆角系统 - 基于DESIGN.md第5章 */
+            --radius-micro: 5px;
+            --radius-standard: 8px;
+            --radius-comfortable: 11px;
+            --radius-large: 12px;
+            --radius-pill: 980px;
+            --radius-circle: 50%;
+            
+            /* 最大内容宽度 */
+            --max-content-width: 980px;
+        }
+        
+        /* ===== 基础重置 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-fallback);
+            line-height: 1.47;
+            color: var(--text-primary-light);
+            background-color: var(--apple-light-gray);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* ===== 苹果风格导航栏 - 基于DESIGN.md第4章 ===== */
+        .apple-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-20);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-8);
+        }
+        
+        .nav-logo-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--apple-blue);
+            border-radius: var(--radius-circle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-logo-icon i {
+            font-size: 10px;
+            color: var(--apple-white);
+        }
+        
+        .nav-logo span {
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--apple-white);
+            letter-spacing: -0.224px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-32);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link {
+            font-family: var(--font-fallback);
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--apple-white);
+            text-decoration: none;
+            letter-spacing: -0.12px;
+            padding: var(--spacing-8) 0;
+            position: relative;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            opacity: 1;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--apple-white);
+            transform: scaleX(0);
+            transition: transform 0.2s ease;
+        }
+        
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: var(--spacing-20);
+        }
+        
+        /* ===== 英雄区域 - 基于DESIGN.md第4章 ===== */
+        .hero-section {
+            min-height: 100vh;
+            background-color: var(--apple-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-80) var(--spacing-20) var(--spacing-40);
+            margin-top: 48px; /* 为固定导航栏留出空间 */
+        }
+        
+        .hero-container {
+            max-width: var(--max-content-width);
+            text-align: center;
+            width: 100%;
+        }
+        
+        .hero-title {
+            font-family: var(--font-fallback);
+            font-size: 56px;
+            font-weight: 600;
+            line-height: 1.07;
+            letter-spacing: -0.28px;
+            color: var(--apple-white);
+            margin-bottom: var(--spacing-14);
+        }
+        
+        .hero-subtitle {
+            font-family: var(--font-fallback);
+            font-size: 21px;
+            font-weight: 400;
+            line-height: 1.19;
+            letter-spacing: 0.231px;
+            color: var(--apple-white);
+            opacity: 0.8;
+            margin-bottom: var(--spacing-40);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero-ctas {
+            display: flex;
+            gap: var(--spacing-14);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        /* ===== 苹果风格按钮 - 基于DESIGN.md第4章 ===== */
+        .apple-btn {
+            font-family: var(--font-fallback);
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 2.41;
+            padding: var(--spacing-8) var(--spacing-15);
+            border-radius: var(--radius-standard);
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-8);
+            transition: all 0.2s ease;
+            min-height: 44px; /* 触摸目标最小高度 */
+        }
+        
+        .apple-btn-primary {
+            background-color: var(--apple-blue);
+            color: var(--apple-white);
+        }
+        
+        .apple-btn-primary:hover {
+            background-color: #0077ed;
+        }
+        
+        .apple-btn-primary:active {
+            background-color: var(--button-active);
+            color: var(--apple-black);
+        }
+        
+        .apple-btn-secondary {
+            background-color: transparent;
+            color: var(--apple-white);
+            border-color: var(--apple-white);
+        }
+        
+        .apple-btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .apple-btn-pill {
+            border-radius: var(--radius-pill);
+            font-size: 14px;
+            line-height: 1.43;
+            letter-spacing: -0.224px;
+            padding: var(--spacing-6) var(--spacing-14);
+        }
+        
+        .apple-btn-pill-light {
+            color: var(--apple-link-blue);
+            border-color: var(--apple-link-blue);
+        }
+        
+        .apple-btn-pill-dark {
+            color: var(--apple-bright-blue);
+            border-color: var(--apple-bright-blue);
+        }
+        
+        /* ===== 主要内容区域 ===== */
+        .content-section {
+            padding: var(--spacing-80) var(--spacing-20);
+            background-color: var(--apple-light-gray);
+        }
+        
+        .content-container {
+            max-width: var(--max-content-width);
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-family: var(--font-fallback);
+            font-size: 40px;
+            font-weight: 600;
+            line-height: 1.10;
+            color: var(--apple-near-black);
+            text-align: center;
+            margin-bottom: var(--spacing-56);
+            letter-spacing: normal;
+        }
+        
+        /* ===== 苹果风格卡片 - 基于DESIGN.md第4章 ===== */
+        .apple-card {
+            background-color: var(--apple-white);
+            border-radius: var(--radius-standard);
+            box-shadow: var(--card-shadow);
+            margin-bottom: var(--spacing-32);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: var(--spacing-24) var(--spacing-24) 0;
+        }
+        
+        .card-title {
+            font-family: var(--font-fallback);
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.19;
+            letter-spacing: 0.231px;
+            color: var(--apple-near-black);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-10);
+        }
+        
+        .card-body {
+            padding: var(--spacing-24);
+        }
+        
+        /* ===== 工作流程 ===== */
+        .workflow {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            padding: var(--spacing-20) 0;
+        }
+        
+        .workflow::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: var(--apple-light-gray);
+            z-index: 1;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-circle);
+            background: var(--apple-light-gray);
+            border: 2px solid var(--apple-light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-fallback);
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-tertiary-light);
+            margin-bottom: var(--spacing-10);
+            transition: all 0.3s ease;
+        }
+        
+        .step.completed .step-circle {
+            background: var(--apple-blue);
+            border-color: var(--apple-blue);
+            color: var(--apple-white);
+        }
+        
+        .step.active .step-circle {
+            background: var(--apple-white);
+            border-color: var(--apple-blue);
+            color: var(--apple-blue);
+        }
+        
+        .step-label {
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-secondary-light);
+            text-align: center;
+            max-width: 120px;
+        }
+        
+        .step.completed .step-label {
+            color: var(--apple-near-black);
+            font-weight: 500;
+        }
+        
+        .step.active .step-label {
+            color: var(--apple-blue);
+            font-weight: 600;
+        }
+        
+        /* ===== 输入组件 ===== */
+        .input-group {
+            margin-bottom: var(--spacing-24);
+        }
+        
+        .input-label {
+            display: block;
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--apple-near-black);
+            margin-bottom: var(--spacing-8);
+            letter-spacing: -0.224px;
+        }
+        
+        .apple-input {
+            width: 100%;
+            padding: var(--spacing-11) var(--spacing-14);
+            font-family: var(--font-fallback);
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 1.47;
+            color: var(--apple-near-black);
+            background-color: var(--button-default-light);
+            border: 3px solid rgba(0, 0, 0, 0.04);
+            border-radius: var(--radius-comfortable);
+            transition: all 0.2s ease;
+        }
+        
+        .apple-input:focus {
+            outline: 2px solid var(--apple-blue);
+            outline-offset: 2px;
+            border-color: transparent;
+        }
+        
+        .apple-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* ===== 示例按钮 ===== */
+        .example-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-8);
+        }
+        
+        .example-btn {
+            padding: var(--spacing-6) var(--spacing-12);
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--apple-link-blue);
+            background-color: transparent;
+            border: 1px solid var(--apple-link-blue);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: -0.224px;
+        }
+        
+        .example-btn:hover {
+            background-color: rgba(0, 113, 227, 0.1);
+        }
+        
+        /* ===== 代码编辑器区域 ===== */
+        .code-editor {
+            background-color: var(--surface-dark-1);
+            border-radius: var(--radius-standard);
+            overflow: hidden;
+        }
+        
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-12) var(--spacing-16);
+            background-color: var(--surface-dark-2);
+            border-bottom: 1px solid var(--surface-dark-3);
+        }
+        
+        .code-title {
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--apple-white);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-8);
+            letter-spacing: -0.224px;
+        }
+        
+        .code-actions {
+            display: flex;
+            gap: var(--spacing-12);
+        }
+        
+        .code-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary-dark);
+            font-family: var(--font-fallback);
+            font-size: 14px;
+            cursor: pointer;
+            padding: var(--spacing-4) var(--spacing-8);
+            border-radius: var(--radius-micro);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-6);
+            transition: all 0.2s ease;
+        }
+        
+        .code-action-btn:hover {
+            background-color: var(--white-32);
+            color: var(--apple-white);
+        }
+        
+        .code-content {
+            padding: var(--spacing-20);
+        }
+        
+        .code-content pre {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--apple-white);
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        /* ===== 加载状态 ===== */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-40) var(--spacing-20);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--apple-light-gray);
+            border-top-color: var(--apple-blue);
+            border-radius: var(--radius-circle);
+            animation: spin 1s linear infinite;
+            margin-bottom: var(--spacing-20);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading p {
+            font-family: var(--font-fallback);
+            font-size: 17px;
+            color: var(--text-secondary-light);
+        }
+        
+        /* ===== 结果项 ===== */
+        .result-item {
+            background-color: var(--apple-light-gray);
+            border-radius: var(--radius-standard);
+            padding: var(--spacing-20);
+            margin-bottom: var(--spacing-20);
+        }
+        
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-10);
+            margin-bottom: var(--spacing-10);
+        }
+        
+        .result-title i {
+            font-size: 18px;
+        }
+        
+        .result-title span {
+            font-family: var(--font-fallback);
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--apple-near-black);
+        }
+        
+        .result-content {
+            font-family: var(--font-fallback);
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text-secondary-light);
+        }
+        
+        /* ===== 通知系统 ===== */
+        .notification {
+            position: fixed;
+            bottom: var(--spacing-24);
+            right: var(--spacing-24);
+            background-color: var(--surface-dark-1);
+            color: var(--apple-white);
+            padding: var(--spacing-12) var(--spacing-20);
+            border-radius: var(--radius-standard);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-10);
+            box-shadow: var(--card-shadow);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification.info {
+            background-color: var(--apple-blue);
+        }
+        
+        .notification.success {
+            background-color: #34c759;
+        }
+        
+        .notification.error {
+            background-color: #ff3b30;
+        }
+        
+        /* ===== 响应式设计 - 基于DESIGN.md第8章 ===== */
+        @media (max-width: 834px) {
+            .hero-title {
+                font-size: 40px;
+                line-height: 1.10;
+                letter-spacing: normal;
+            }
+            
+            .hero-subtitle {
+                font-size: 17px;
+                line-height: 1.47;
+                letter-spacing: -0.374px;
+            }
+            
+            .section-title {
+                font-size: 28px;
+                line-height: 1.14;
+                letter-spacing: 0.196px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .workflow {
+                flex-direction: column;
+                gap: var(--spacing-24);
+            }
+            
+            .workflow::before {
+                display: none;
+            }
+            
+            .step {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: var(--spacing-20);
+            }
+            
+            .step-circle {
+                margin-bottom: 0;
+            }
+            
+            .step-label {
+                text-align: left;
+                max-width: none;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 28px;
+                line-height: 1.14;
+                letter-spacing: 0.196px;
+            }
+            
+            .hero-ctas {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .apple-btn {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .example-buttons {
+                flex-direction: column;
+            }
+            
+            .example-btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-section {
+                padding: var(--spacing-40) var(--spacing-20);
+            }
+            
+            .content-section {
+                padding: var(--spacing-40) var(--spacing-20);
+            }
+            
+            .apple-nav {
+                padding: 0 var(--spacing-14);
+            }
+            
+            .nav-actions {
+                gap: var(--spacing-14);
+            }
+        }
+        
+        /* ===== 焦点状态 - 基于DESIGN.md第6章 ===== */
+        *:focus {
+            outline: 2px solid var(--apple-blue);
+            outline-offset: 2px;
+        }
+        
+        *:focus:not(.focus-visible) {
+            outline: none;
+        }
+        
+        /* ===== 工具类 ===== */
+        .text-center {
+            text-align: center;
+        }
+        
+        .mt-20 { margin-top: var(--spacing-20); }
+        .mt-24 { margin-top: var(--spacing-24); }
+        .mt-32 { margin-top: var(--spacing-32); }
+        .mt-40 { margin-top: var(--spacing-40); }
+        
+        .mb-20 { margin-bottom: var(--spacing-20); }
+        .mb-24 { margin-bottom: var(--spacing-24); }
+        .mb-32 { margin-bottom: var(--spacing-32); }
+        .mb-40 { margin-bottom: var(--spacing-40); }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .visible {
+            display: block !important;
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .justify-center {
+            justify-content: center;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .gap-8 {
+            gap: var(--spacing-8);
+        }
+        
+        .gap-12 {
+            gap: var(--spacing-12);
+        }
+        
+        .gap-16 {
+            gap: var(--spacing-16);
+        }
+        
+        .gap-20 {
+            gap: var(--spacing-20);
+        }
+        
+        .w-full {
+            width: 100%;
+        }
+        
+        /* ===== 暗色主题变体 ===== */
+        .dark-section {
+            background-color: var(--apple-black);
+            color: var(--apple-white);
+        }
+        
+        .dark-section .section-title {
+            color: var(--apple-white);
+        }
+        
+        .dark-section .apple-card {
+            background-color: var(--surface-dark-1);
+        }
+        
+        .dark-section .card-title {
+            color: var(--apple-white);
+        }
+        
+        .dark-section .input-label {
+            color: var(--apple-white);
+        }
+        
+        .dark-section .apple-input {
+            background-color: var(--surface-dark-2);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--apple-white);
+        }
+        
+        .dark-section .example-btn {
+            color: var(--apple-bright-blue);
+            border-color: var(--apple-bright-blue);
+        }
+        
+        .dark-section .example-btn:hover {
+            background-color: rgba(41, 151, 255, 0.1);
+        }
+        
+        .dark-section .result-item {
+            background-color: var(--surface-dark-2);
+        }
+        
+        .dark-section .result-title span {
+            color: var(--apple-white);
+        }
+        
+        .dark-section .result-content {
+            color: var(--text-secondary-dark);
+        }
+        </style>
+</head>
+<body>
+    <!-- 苹果风格导航栏 - 基于DESIGN.md第4章 -->
+    <nav class="apple-nav">
+        <div class="nav-logo">
+            <div class="nav-logo-icon">
+                <i class="fas fa-stethoscope"></i>
+            </div>
+            <span>医学NLP Agent</span>
+        </div>
+        
+        <div class="nav-links">
+            <a href="#overview" class="nav-link">概述</a>
+            <a href="#features" class="nav-link">功能</a>
+            <a href="#demo" class="nav-link">演示</a>
+            <a href="#docs" class="nav-link">文档</a>
+            <a href="#about" class="nav-link">关于</a>
+        </div>
+        
+        <div class="nav-actions">
+            <a href="#" class="nav-link" aria-label="搜索">
+                <i class="fas fa-search"></i>
+            </a>
+            <a href="#" class="nav-link" aria-label="用户">
+                <i class="fas fa-user-md"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 - 基于DESIGN.md第4章产品英雄模块 -->
+    <section class="hero-section">
+        <div class="hero-container">
+            <h1 class="hero-title">医学NLP代码自动生成Agent</h1>
+            <p class="hero-subtitle">基于大语言模型的临床筛选条件自动代码生成系统</p>
+            
+            <div class="hero-ctas">
+                <button class="apple-btn apple-btn-primary" id="startDemoBtn">
+                    <i class="fas fa-play-circle"></i> 开始演示
+                </button>
+                <a href="#demo" class="apple-btn apple-btn-secondary apple-btn-pill">
+                    <i class="fas fa-info-circle"></i> 了解更多
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要内容区域 - 基于DESIGN.md交替背景色布局 -->
+    <section class="content-section" id="demo">
+        <div class="content-container">
+            <h2 class="section-title">临床筛选条件自动化生成</h2>
+            
+            <!-- 工作流程展示 -->
+            <div class="apple-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-project-diagram"></i>
+                        自动化工作流程
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="workflow">
+                        <div class="step completed" id="step1">
+                            <div class="step-circle">1</div>
+                            <div class="step-label">输入筛选条件</div>
+                        </div>
+                        <div class="step active" id="step2">
+                            <div class="step-circle">2</div>
+                            <div class="step-label">生成NLP代码</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">VSCode中打开</div>
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-circle">4</div>
+                            <div class="step-label">执行代码</div>
+                        </div>
+                        <div class="step" id="step5">
+                            <div class="step-circle">5</div>
+                            <div class="step-label">生成FHIR Bundle</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 输入区域 -->
+            <div class="apple-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-comment-medical"></i>
+                        临床筛选条件输入
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label class="input-label">自然语言描述（如"年龄＜75岁"）</label>
+                        <input type="text" class="apple-input" id="clinicalQuery" 
+                               placeholder="请输入临床筛选条件，例如：年龄＜75岁" 
+                               value="年龄＜75岁">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">快速示例</label>
+                        <div class="example-buttons">
+                            <button class="example-btn" data-example="年龄＜75岁">年龄＜75岁</button>
+                            <button class="example-btn" data-example="每日吸烟＞5支">每日吸烟＞5支</button>
+                            <button class="example-btn" data-example="血压＞140/90mmHg">血压＞140/90mmHg</button>
+                            <button class="example-btn" data-example="BMI＞30">BMI＞30</button>
+                            <button class="example-btn" data-example="性别：男性">性别：男性</button>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">模拟EMR数据（JSON格式）</label>
+                        <textarea class="apple-input apple-textarea" id="emrData" 
+                                  placeholder="可输入或使用默认EMR数据" rows="6">[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "患者基本信息：年龄68岁，性别男。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "基本信息"
+  },
+  {
+    "text": "患者80岁，有高血压病史。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "既往史"
+  }
+]</textarea>
+                    </div>
+                    
+                    <button class="apple-btn apple-btn-primary w-full" id="generateCodeBtn">
+                        <i class="fas fa-cogs"></i> 生成NLP解析代码
+                    </button>
+                </div>
+            </div>
+
+            <!-- 代码生成区域 -->
+            <div class="apple-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-code"></i>
+                        生成的Python代码
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="loading" id="codeLoading">
+                        <div class="spinner"></div>
+                        <p>正在生成NLP解析代码...</p>
+                    </div>
+                    
+                    <div class="code-editor hidden" id="codeOutput">
+                        <div class="code-header">
+                            <div class="code-title">
+                                <i class="fas fa-file-code"></i>
+                                transformer_nlp.py
+                            </div>
+                            <div class="code-actions">
+                                <button class="code-action-btn" id="copyCodeBtn">
+                                    <i class="far fa-copy"></i> 复制
+                                </button>
+                                <button class="code-action-btn" id="openInVSCodeBtn">
+                                    <i class="fas fa-external-link-alt"></i> 在VSCode中打开
+                                </button>
+                            </div>
+                        </div>
+                        <div class="code-content">
+                            <pre id="generatedCode">点击"生成NLP解析代码"按钮查看生成的代码</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden" id="resultOutput">
+                        <div class="result-item">
+                            <div class="result-title">
+                                <i class="fas fa-check-circle" style="color: #34c759;"></i>
+                                <span>代码生成成功</span>
+                            </div>
+                            <div class="result-content">
+                                已成功生成针对"年龄＜75岁"筛选条件的NLP解析代码。代码包含BERT模型集成、年龄提取规则和FHIR资源生成逻辑。
+                            </div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-title">
+                                <i class="fas fa-chart-bar" style="color: var(--apple-blue);"></i>
+                                <span>分析结果</span>
+                            </div>
+                            <div class="result-content">
+                                从3份病历中提取到3个年龄信息：65岁、68岁、80岁。其中2份病历符合筛选条件（年龄＜75岁）。
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="apple-btn apple-btn-primary w-full mt-32 hidden" id="executeCodeBtn">
+                        <i class="fas fa-play"></i> 执行代码并生成FHIR Bundle
+                    </button>
+                </div>
+            </div>
+
+            <!-- 系统特点 -->
+            <div class="apple-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-star"></i>
+                        系统特点
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="example-buttons justify-center">
+                        <div class="example-btn" style="background-color: rgba(0, 113, 227, 0.1); border-color: var(--apple-blue); color: var(--apple-blue);">
+                            <i class="fas fa-shield-alt"></i> 本地沙盒安全
+                        </div>
+                        <div class="example-btn" style="background-color: rgba(52, 199, 89, 0.1); border-color: #34c759; color: #34c759;">
+                            <i class="fas fa-robot"></i> AI自动生成
+                        </div>
+                        <div class="example-btn" style="background-color: rgba(255, 149, 0, 0.1); border-color: #ff9500; color: #ff9500;">
+                            <i class="fas fa-file-medical"></i> HL7 FHIR标准
+                        </div>
+                    </div>
+                    
+                    <div class="result-item mt-32">
+                        <div class="result-title">
+                            <i class="fas fa-graduation-cap" style="color: var(--apple-blue);"></i>
+                            <span>毕业设计创新点</span>
+                        </div>
+                        <div class="result-content">
+                            设计并实现一套基于大语言模型（LLM）的医学病历结构化提取逻辑自动生成系统：
+                            <br>1. 临床医生仅需输入自然语言描述（如"每日吸烟>5支"）
+                            <br>2. AI Agent自动生成可执行Python代码（nlp.py）
+                            <br>3. 代码在本地沙盒安全解析EMR，提取关键医学语义
+                            <br>4. 结果自动封装为符合HL7 FHIR R4国际标准的Bundle资源
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 暗色主题部分 - 展示DESIGN.md中的交替背景色 -->
+    <section class="content-section dark-section" id="features">
+        <div class="content-container">
+            <h2 class="section-title">核心功能特性</h2>
+            
+            <div class="apple-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-brain"></i>
+                        智能代码生成
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-language" style="color: var(--apple-bright-blue);"></i>
+                            <span>自然语言理解</span>
+                        </div>
+                        <div class="result-content">
+                            系统能够理解临床医生的自然语言描述，自动识别筛选条件中的关键医学概念和逻辑关系。
+                        </div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-cogs" style="color: #34c759;"></i>
+                            <span>代码优化</span>
+                        </div>
+                        <div class="result-content">
+                            生成的代码经过优化，包含错误处理、日志记录和性能监控，确保在生产环境中的稳定运行。
+                        </div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-shield-alt" style="color: #ff9500;"></i>
+                            <span>安全沙盒</span>
+                        </div>
+                        <div class="result-content">
+                            所有代码在隔离的Docker容器中执行，确保患者数据安全和系统稳定性。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 通知系统 -->
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationMessage">通知消息</span>
+    </div>
+
+    <script>
+        // DOM元素引用
+        const clinicalQueryInput = document.getElementById('clinicalQuery');
+        const emrDataTextarea = document.getElementById('emrData');
+        const generateCodeBtn = document.getElementById('generateCodeBtn');
+        const codeLoading = document.getElementById('codeLoading');
+        const codeOutput = document.getElementById('codeOutput');
+        const generatedCode = document.getElementById('generatedCode');
+        const resultOutput = document.getElementById('resultOutput');
+        const executeCodeBtn = document.getElementById('executeCodeBtn');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const openInVSCodeBtn = document.getElementById('openInVSCodeBtn');
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notificationMessage');
+        const exampleButtons = document.querySelectorAll('.example-btn');
+        const steps = document.querySelectorAll('.step');
+        const startDemoBtn = document.getElementById('startDemoBtn');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 设置工作流程初始状态
+            updateWorkflow(2);
+            
+            // 显示欢迎通知
+            setTimeout(() => {
+                showNotification('欢迎使用医学NLP代码自动生成Agent', 'info');
+            }, 1000);
+        });
+
+        // 示例按钮点击事件
+        exampleButtons.forEach(btn => {
+            if (btn.dataset.example) {
+                btn.addEventListener('click', () => {
+                    clinicalQueryInput.value = btn.dataset.example;
+                    showNotification(`已选择示例: ${btn.dataset.example}`, 'info');
+                });
+            }
+        });
+
+        // 生成代码按钮点击事件
+        generateCodeBtn.addEventListener('click', async () => {
+            const query = clinicalQueryInput.value.trim();
+            if (!query) {
+                showNotification('请输入临床筛选条件', 'error');
+                return;
+            }
+
+            // 显示加载状态
+            codeLoading.classList.remove('hidden');
+            codeOutput.classList.add('hidden');
+            resultOutput.classList.add('hidden');
+            executeCodeBtn.classList.add('hidden');
+
+            // 更新工作流程
+            updateWorkflow(2);
+
+            try {
+                // 模拟API调用延迟
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // 生成示例代码
+                const generatedCodeContent = generateExampleCode(query);
+                generatedCode.textContent = generatedCodeContent;
+
+                // 显示结果
+                codeLoading.classList.add('hidden');
+                codeOutput.classList.remove('hidden');
+                resultOutput.classList.remove('hidden');
+                executeCodeBtn.classList.remove('hidden');
+
+                showNotification('代码生成成功！', 'success');
+                updateWorkflow(3);
+            } catch (error) {
+                codeLoading.classList.add('hidden');
+                showNotification('代码生成失败: ' + error.message, 'error');
+            }
+        });
+
+        // 复制代码按钮点击事件
+        copyCodeBtn.addEventListener('click', () => {
+            const code = generatedCode.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification('代码已复制到剪贴板', 'success');
+            }).catch(err => {
+                showNotification('复制失败: ' + err.message, 'error');
+            });
+        });
+
+        // 在VSCode中打开按钮点击事件
+        openInVSCodeBtn.addEventListener('click', () => {
+            showNotification('正在VSCode中打开文件...', 'info');
+            updateWorkflow(4);
+        });
+
+        // 执行代码按钮点击事件
+        executeCodeBtn.addEventListener('click', () => {
+            showNotification('正在执行代码并生成FHIR Bundle...', 'info');
+            
+            // 模拟执行过程
+            setTimeout(() => {
+                showNotification('FHIR Bundle生成成功！', 'success');
+                updateWorkflow(5);
+                
+                // 显示FHIR Bundle结果
+                const fhirBundle = {
+                    resourceType: "Bundle",
+                    type: "transaction",
+                    total: 2,
+                    entry: [
+                        {
+                            resource: {
+                                resourceType: "ResearchSubject",
+                                id: "age-screening-1",
+                                status: "candidate",
+                                study: { reference: "ResearchStudy/age-study" },
+                                individual: { reference: "Patient/123" }
+                            }
+                        },
+                        {
+                            resource: {
+                                resourceType: "ResearchSubject",
+                                id: "age-screening-2",
+                                status: "candidate",
+                                study: { reference: "ResearchStudy/age-study" },
+                                individual: { reference: "Patient/456" }
+                            }
+                        }
+                    ]
+                };
+                
+                // 添加FHIR Bundle结果
+                const fhirResult = document.createElement('div');
+                fhirResult.className = 'result-item';
+                fhirResult.innerHTML = `
+                    <div class="result-title">
+                        <i class="fas fa-file-medical-alt" style="color: #34c759;"></i>
+                        <span>FHIR Bundle生成结果</span>
+                    </div>
+                    <div class="result-content">
+                        <pre style="font-size: 12px; margin-top: 8px; background: var(--surface-dark-2); padding: 12px; border-radius: var(--radius-micro); overflow: auto; color: var(--apple-white);">${JSON.stringify(fhirBundle, null, 2)}</pre>
+                        <p style="margin-top: 8px; color: var(--text-secondary-dark);">成功生成2个ResearchSubject资源，符合HL7 FHIR R4标准。</p>
+                    </div>
+                `;
+                
+                resultOutput.appendChild(fhirResult);
+            }, 2000);
+        });
+
+        // 开始演示按钮点击事件
+        startDemoBtn.addEventListener('click', () => {
+            document.getElementById('demo').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+            showNotification('欢迎使用医学NLP代码自动生成Agent演示', 'info');
+        });
+
+        // 辅助函数：显示通知
+        function showNotification(message, type = 'info') {
+            notificationMessage.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 辅助函数：更新工作流程
+        function updateWorkflow(stepNumber) {
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 < stepNumber) {
+                    step.classList.add('completed');
+                } else if (index + 1 === stepNumber) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // 辅助函数：生成示例代码
+        function generateExampleCode(query) {
+            if (query.includes('年龄') || query.includes('岁')) {
+                return `# -*- coding: utf-8 -*-
+"""
+年龄筛选NLP代码生成器
+筛选条件：${query}
+"""
+
+import re
+import json
+import uuid
+from datetime import datetime
+from typing import List, Dict, Any, Optional
+
+class FHIRResourceBundleGenerator:
+    def __init__(self, fhir_api_base: str = "http://localhost:3456/api/fhir/baseDstu3"):
+        self.fhir_api_base = fhir_api_base
+        
+    def parse_clinical_text_to_fhir_bundle(self, patient_id: str, case_reports: List[Dict[str, str]]) -> Dict[str, Any]:
+        """从临床文本中解析年龄信息并构建FHIR Bundle"""
+        entries = []
+        
+        for report in case_reports:
+            text = report.get("text", "")
+            timestamp = report.get("timestamp", datetime.now().isoformat())
+            
+            # 提取年龄信息
+            age = self._extract_age_from_text(text)
+            if age is not None:
+                # 检查是否符合筛选条件
+                meets_criterion = age < 75
+                
+                # 创建ResearchSubject资源
+                research_subject = self._create_research_subject_resource(
+                    patient_id, text, timestamp, age, meets_criterion
+                )
+                
+                if research_subject:
+                    entries.append({
+                        "resource": research_subject,
+                        "request": {"method": "POST", "url": "ResearchSubject"}
+                    })
+        
+        # 构建Bundle
+        bundle = {
+            "resourceType": "Bundle",
+            "type": "transaction",
+            "total": len(entries),
+            "entry": entries
+        }
+        
+        return bundle
+    
+    def _extract_age_from_text(self, text: str) -> Optional[int]:
+        """从文本中提取年龄"""
+        patterns = [
+            r'年龄\\s*(\\d+)\\s*岁',
+            r'(\\d+)\\s*岁',
+            r'年龄[:：]\\s*(\\d+)'
+        ]
+        
+        for pattern in patterns:
+            match = re.search(pattern, text)
+            if match:
+                try:
+                    age = int(match.group(1))
+                    if 0 <= age <= 150:
+                        return age
+                except (ValueError, IndexError):
+                    continue
+        return None
+    
+    def _create_research_subject_resource(self, patient_id: str, text: str, 
+                                        timestamp: str, age: int, meets_criterion: bool) -> Dict[str, Any]:
+        """创建ResearchSubject资源"""
+        resource_id = str(uuid.uuid4())
+        
+        return {
+            "resourceType": "ResearchSubject",
+            "id": resource_id,
+            "meta": {
+                "profile": ["http://localhost:3456/api/terminology/Profile/cnwqk925-ResearchSubject"]
+            },
+            "text": {
+                "status": "generated",
+                "div": f"<div>年龄筛选分析: {age}岁, 符合条件: {'是' if meets_criterion else '否'}</div>"
+            },
+            "extension": [
+                {
+                    "url": "http://localhost:3456/api/terminology/Extension/cnwqk925-age-extension",
+                    "valueInteger": age
+                },
+                {
+                    "url": "http://localhost:3456/api/terminology/Extension/cnwqk925-age-criterion",
+                    "valueBoolean": meets_criterion
+                }
+            ],
+            "status": "candidate",
+            "study": {"reference": "ResearchStudy/age-screening-study"},
+            "individual": {"reference": f"Patient/{patient_id}"},
+            "period": {"start": timestamp}
+        }
+
+# 测试代码
+if __name__ == "__main__":
+    generator = FHIRResourceBundleGenerator()
+    
+    test_case_reports = [
+        {"text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。", "timestamp": "2023-10-15T08:30:00Z", "topic": "主诉"},
+        {"text": "患者基本信息：年龄68岁，性别男。", "timestamp": "2023-10-15T09:00:00Z", "topic": "基本信息"},
+        {"text": "患者80岁，有高血压病史。", "timestamp": "2023-10-15T10:00:00Z", "topic": "既往史"}
+    ]
+    
+    bundle = generator.parse_clinical_text_to_fhir_bundle("test-patient-123", test_case_reports)
+    print("生成的FHIR Bundle:")
+    print(json.dumps(bundle, ensure_ascii=False, indent=2))
+    print(f"\\n总计: {bundle['total']} 个资源")
+    
+    # 统计结果
+    ages = []
+    for entry in bundle.get("entry", []):
+        resource = entry.get("resource", {})
+        extensions = resource.get("extension", [])
+        for ext in extensions:
+            if ext.get("url") == "http://localhost:3456/api/terminology/Extension/cnwqk925-age-extension":
+                ages.append(ext.get("valueInteger"))
+    
+    print(f"\\n提取到的年龄: {ages}")
+    print(f"符合条件（年龄＜75岁）的患者数: {len([age for age in ages if age is not None and age < 75])}")`;
+            } else if (query.includes('吸烟') || query.includes('烟')) {
+                return `# -*- coding: utf-8 -*-
+"""
+吸烟状态筛选NLP代码生成器
+筛选条件：${query}
+"""
+
+import re
+import json
+import uuid
+from typing import List, Dict, Any, Optional
+
+class FHIRResourceBundleGenerator:
+    def __init__(self, fhir_api_base: str = "http://localhost:3456/api/fhir/baseDstu3"):
+        self.fhir_api_base = fhir_api_base
+        
+    def parse_clinical_text_to_fhir_bundle(self, patient_id: str, case_reports: List[Dict[str, str]]) -> Dict[str, Any]:
+        """从临床文本中解析吸烟信息并构建FHIR Bundle"""
+        entries = []
+        
+        for report in case_reports:
+            text = report.get("text", "")
+            timestamp = report.get("timestamp", "")
+            
+            # 提取吸烟量信息
+            cigarettes_per_day = self._extract_cigarettes_from_text(text)
+            if cigarettes_per_day is not None:
+                # 检查是否符合筛选条件
+                meets_criterion = cigarettes_per_day > 5
+                
+                # 创建Observation资源
+                observation = self._create_observation_resource(
+                    patient_id, text, timestamp, cigarettes_per_day, meets_criterion
+                )
+                
+                if observation:
+                    entries.append({
+                        "resource": observation,
+                        "request": {"method": "POST", "url": "Observation"}
+                    })
+        
+        # 构建Bundle
+        return {
+            "resourceType": "Bundle",
+            "type": "transaction",
+            "total": len(entries),
+            "entry": entries
+        }
+    
+    def _extract_cigarettes_from_text(self, text: str) -> Optional[int]:
+        """从文本中提取每日吸烟量"""
+        patterns = [
+            r'吸烟\\s*(\\d+)\\s*支',
+            r'每天\\s*(\\d+)\\s*支',
+            r'每日\\s*(\\d+)\\s*支',
+            r'抽烟\\s*(\\d+)\\s*支'
+        ]
+        
+        for pattern in patterns:
+            match = re.search(pattern, text)
+            if match:
+                try:
+                    cigarettes = int(match.group(1))
+                    if 0 <= cigarettes <= 100:
+                        return cigarettes
+                except (ValueError, IndexError):
+                    continue
+        return None
+    
+    def _create_observation_resource(self, patient_id: str, text: str, 
+                                   timestamp: str, cigarettes: int, meets_criterion: bool) -> Dict[str, Any]:
+        """创建Observation资源"""
+        return {
+            "resourceType": "Observation",
+            "id": str(uuid.uuid4()),
+            "status": "final",
+            "code": {
+                "coding": [{
+                    "system": "http://loinc.org",
+                    "code": "72166-2",
+                    "display": "Tobacco smoking status"
+                }]
+            },
+            "subject": {"reference": f"Patient/{patient_id}"},
+            "effectiveDateTime": timestamp,
+            "valueQuantity": {
+                "value": cigarettes,
+                "unit": "支/天",
+                "system": "http://unitsofmeasure.org",
+                "code": "{cigarettes}/d"
+            },
+            "interpretation": [{
+                "coding": [{
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                    "code": "POS" if meets_criterion else "NEG",
+                    "display": "阳性" if meets_criterion else "阴性"
+                }]
+            }]
+        }
+
+# 测试代码
+if __name__ == "__main__":
+    generator = FHIRResourceBundleGenerator()
+    
+    test_case_reports = [
+        {"text": "患者吸烟20支/天，已有10年吸烟史。", "timestamp": "2023-10-15T08:30:00Z", "topic": "生活习惯"},
+        {"text": "患者自述每日吸烟15支。", "timestamp": "2023-10-15T09:00:00Z", "topic": "个人史"},
+        {"text": "患者不吸烟。", "timestamp": "2023-10-15T10:00:00Z", "topic": "吸烟史"}
+    ]
+    
+    bundle = generator.parse_clinical_text_to_fhir_bundle("test-patient-123", test_case_reports)
+    print("生成的FHIR Bundle:")
+    print(json.dumps(bundle, ensure_ascii=False, indent=2))
+    print(f"\\n总计: {bundle['total']} 个资源")
+    
+    # 统计结果
+    smoking_counts = []
+    for entry in bundle.get("entry", []):
+        resource = entry.get("resource", {})
+        value_quantity = resource.get("valueQuantity", {})
+        if "value" in value_quantity:
+            smoking_counts.append(value_quantity["value"])
+    
+    print(f"\\n提取到的吸烟量: {smoking_counts}")
+    print(f"符合条件（每日吸烟＞5支）的患者数: {len([count for count in smoking_counts if count > 5])}")`;
+            } else {
+                return `# -*- coding: utf-8 -*-
+"""
+通用NLP代码生成器
+筛选条件：${query}
+"""
+
+import json
+import uuid
+from datetime import datetime
+from typing import List, Dict, Any
+
+class FHIRResourceBundleGenerator:
+    def __init__(self, fhir_api_base: str = "http://localhost:3456/api/fhir/baseDstu3"):
+        self.fhir_api_base = fhir_api_base
+        
+    def parse_clinical_text_to_fhir_bundle(self, patient_id: str, case_reports: List[Dict[str, str]]) -> Dict[str, Any]:
+        """从临床文本中解析信息并构建FHIR Bundle"""
+        # 这是一个通用模板，实际使用时需要根据具体筛选条件进行定制
+        
+        return {
+            "resourceType": "Bundle",
+            "type": "transaction",
+            "total": 0,
+            "entry": []
+        }
+
+# 测试代码
+if __name__ == "__main__":
+    generator = FHIRResourceBundleGenerator()
+    
+    test_case_reports = [
+        {"text": "患者基本信息。", "timestamp": "2023-10-15T08:30:00Z", "topic": "基本信息"}
+    ]
+    
+    bundle = generator.parse_clinical_text_to_fhir_bundle("test-patient-123", test_case_reports)
+    print("生成的FHIR Bundle:")
+    print(json.dumps(bundle, ensure_ascii=False, indent=2))
+    print(f"\\n总计: {bundle['total']} 个资源")
+    print("\\n注意：这是一个通用模板，需要根据具体筛选条件进行定制。")`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+// 定义CodeSystem - 用于BMI定性判断
+CodeSystem: BMIQualitativeCodeSystem
+Id: cnwqk275-bmi-qualitative-codesystem
+Title: "BMI定性判断代码系统"
+Description: "用于BMI是否在目标范围内的定性判断代码系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk275-bmi-qualitative-codesystem"
+* ^content = #complete
+* #within-range "范围内" "BMI值在18-36 kg/m²范围内"
+* #out-of-range "范围外" "BMI值不在18-36 kg/m²范围内"
+
+// 定义ValueSet - BMI定性判断
+ValueSet: BMIQualitativeValueSet
+Id: cnwqk275-bmi-qualitative-valueset
+Title: "BMI定性判断值集"
+Description: "用于BMI是否在目标范围内的定性判断值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk275-bmi-qualitative-valueset"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk275-bmi-qualitative-codesystem
+
+// 定义Extension - BMI范围定性判断
+Extension: BMIQualitativeExtension
+Id: cnwqk275-bmi-qualitative-extension
+Title: "BMI范围定性判断扩展"
+Description: "扩展用于记录BMI值是否在18-36 kg/m²范围内的定性判断"
+* ^url = "http://localhost:3456/api/terminology/Extension/cnwqk275-bmi-qualitative-extension"
+* value[x] only CodeableConcept
+* valueCodeableConcept from BMIQualitativeValueSet (required)
+
+// 定义CodeSystem - 用于BMI测量
+CodeSystem: BMICodeSystem
+Id: cnwqk275-bmi-codesystem
+Title: "BMI代码系统"
+Description: "身体质量指数（BMI）代码系统"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk275-bmi-codesystem"
+* ^content = #complete
+* #BMI "身体质量指数" "体重除以身高的平方，单位kg/m²"
+
+// 定义ValueSet - BMI测量
+ValueSet: BMIValueSet
+Id: cnwqk275-bmi-valueset
+Title: "BMI值集"
+Description: "用于BMI观察值的值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk275-bmi-valueset"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk275-bmi-codesystem
+
+// 定义Profile - BMI观察
+Profile: BMIObservationProfile
+Id: cnwqk275-bmi-observation-profile
+Parent: Observation
+Title: "BMI观察Profile"
+Description: "用于记录BMI观察值的Profile，包含定性范围判断"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk275-bmi-observation-profile"
+* status MS
+* category MS
+* code MS
+* code from BMIValueSet (required)
+* code = http://localhost:3456/api/terminology/CodeSystem/cnwqk275-bmi-codesystem#BMI
+* subject MS
+* effectiveDateTime MS
+* valueQuantity MS
+* valueQuantity only Quantity
+* valueQuantity.unit = "kg/m²"
+* valueQuantity.system = "http://unitsofmeasure.org"
+* valueQuantity.code = #kg/m2
+* extension contains BMIQualitativeExtension named qualitativeAssessment 0..1 MS

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python generate_thesis.py)",
+      "Bash(xargs grep *)"
+    ]
+  }
+}

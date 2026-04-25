@@ -1,0 +1,44 @@
+// ValueSet for Liver Cirrhosis
+ValueSet: LiverCirrhosisValueSet
+Id: cnwqk545-LiverCirrhosisValueSet
+Title: "肝硬化值集"
+Description: "包含ICD-10中肝硬化的所有代码（K74.*）"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk545-LiverCirrhosisValueSet"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept is-a #K74
+
+// ValueSet for Esophagogastric Variceal Bleeding
+ValueSet: EsophagogastricVaricealBleedingValueSet
+Id: cnwqk545-EsophagogastricVaricealBleedingValueSet
+Title: "食管胃底静脉曲张破裂出血值集"
+Description: "包含ICD-10中食管静脉曲张伴出血（I85.0）和胃静脉曲张（I86.4）"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk545-EsophagogastricVaricealBleedingValueSet"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = #I85.0
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where concept = #I86.4
+
+// Profile for Liver Cirrhosis Condition
+Profile: LiverCirrhosisConditionProfile
+Id: cnwqk545-LiverCirrhosisConditionProfile
+Parent: Condition
+Title: "肝硬化诊断Profile"
+Description: "用于表示肝硬化诊断，约束code使用肝硬化值集。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk545-LiverCirrhosisConditionProfile"
+* code from LiverCirrhosisValueSet (required)
+* code ^short = "肝硬化诊断代码"
+* clinicalStatus 1..1
+* clinicalStatus = http://terminology.hl7.org/CodeSystem/condition-clinical#active
+* verificationStatus 1..1
+* verificationStatus = http://terminology.hl7.org/CodeSystem/condition-ver-status#confirmed
+
+// Profile for Esophagogastric Variceal Bleeding Condition
+Profile: EsophagogastricVaricealBleedingConditionProfile
+Id: cnwqk545-EsophagogastricVaricealBleedingConditionProfile
+Parent: Condition
+Title: "食管胃底静脉曲张破裂出血诊断Profile"
+Description: "用于表示食管胃底静脉曲张破裂出血诊断，约束code使用食管胃底静脉曲张破裂出血值集。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk545-EsophagogastricVaricealBleedingConditionProfile"
+* code from EsophagogastricVaricealBleedingValueSet (required)
+* code ^short = "食管胃底静脉曲张破裂出血诊断代码"
+* clinicalStatus 1..1
+* clinicalStatus = http://terminology.hl7.org/CodeSystem/condition-clinical#active
+* verificationStatus 1..1
+* verificationStatus = http://terminology.hl7.org/CodeSystem/condition-ver-status#confirmed

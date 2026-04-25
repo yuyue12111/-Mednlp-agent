@@ -1,0 +1,59 @@
+// ValueSet for Hemoglobin LOINC code
+ValueSet: HemoglobinValueSet
+Id: hemoglobin-valueset
+Title: "血红蛋白值集"
+Description: "包含血红蛋白LOINC代码的值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk665-HemoglobinValueSet"
+* include codes from system http://loinc.org where code = "718-7"
+
+// ValueSet for Absolute Neutrophil Count LOINC code
+ValueSet: ANCValueSet
+Id: anc-valueset
+Title: "中性粒细胞绝对值值集"
+Description: "包含中性粒细胞绝对值LOINC代码的值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk665-ANCValueSet"
+* include codes from system http://loinc.org where code = "770-8"
+
+// ValueSet for Platelet Count LOINC code
+ValueSet: PLTValueSet
+Id: plt-valueset
+Title: "血小板计数值集"
+Description: "包含血小板计数LOINC代码的值集"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk665-PLTValueSet"
+* include codes from system http://loinc.org where code = "777-3"
+
+// Profile for Hemoglobin Observation
+Profile: HemoglobinObservation
+Parent: Observation
+Id: hemoglobin-observation
+Title: "血红蛋白观察"
+Description: "用于表示血红蛋白测量的观察资源剖面。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk665-HemoglobinObservation"
+* code from HemoglobinValueSet (required)
+* valueQuantity 1..1
+* valueQuantity.unit = "g/L"
+* valueQuantity.code = #g/L
+
+// Profile for Absolute Neutrophil Count Observation
+Profile: ANCObservation
+Parent: Observation
+Id: anc-observation
+Title: "中性粒细胞绝对值观察"
+Description: "用于表示中性粒细胞绝对值测量的观察资源剖面。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk665-ANCObservation"
+* code from ANCValueSet (required)
+* valueQuantity 1..1
+* valueQuantity.unit = "10^9/L"
+* valueQuantity.code = #10*9/L
+
+// Profile for Platelet Count Observation
+Profile: PLTObservation
+Parent: Observation
+Id: plt-observation
+Title: "血小板计数观察"
+Description: "用于表示血小板计数测量的观察资源剖面。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk665-PLTObservation"
+* code from PLTValueSet (required)
+* valueQuantity 1..1
+* valueQuantity.unit = "10^9/L"
+* valueQuantity.code = #10*9/L

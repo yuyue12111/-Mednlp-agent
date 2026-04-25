@@ -1,0 +1,53 @@
+// CodeSystem for observation code: tumor occupation percentage of liver
+CodeSystem: Cnwqk685TumorOccupationPercentageCodeSystem
+Id: cnwqk685-tumor-occupation-percentage-cs
+Title: "Tumor Occupation Percentage Code System"
+Description: "代码系统用于表示肿瘤占据全肝比例的观察代码。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk685-tumor-occupation-percentage-cs"
+* ^content = #complete
+* #tumor_occupation_percentage_of_liver "肿瘤占据全肝比例" "肿瘤体积占整个肝脏体积的百分比。"
+
+// ValueSet for observation code
+ValueSet: Cnwqk685TumorOccupationPercentageValueSet
+Id: cnwqk685-tumor-occupation-percentage-vs
+Title: "Tumor Occupation Percentage Value Set"
+Description: "值集包含肿瘤占据全肝比例的观察代码。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk685-tumor-occupation-percentage-vs"
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/cnwqk685-tumor-occupation-percentage-cs
+
+// Profile for Observation
+Profile: Cnwqk685NeoplasmStatusObservation
+Id: cnwqk685-neoplasm-status-observation
+Parent: Observation
+Title: "Neoplasm Status Observation for Liver Occupation Percentage"
+Description: "记录肿瘤占据全肝比例的观察值。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk685-neoplasm-status-observation"
+* ^status = #draft
+* ^date = "2024-06-22"
+* ^publisher = "CNWQK685"
+* ^kind = #resource
+* ^type = "Observation"
+* status 1..1 MS
+* status = #final (exactly)
+* code 1..1 MS
+* code from Cnwqk685TumorOccupationPercentageValueSet (required)
+* code.text ^short = "显示文本为'肿瘤占据全肝比例'"
+* subject 1..1 MS
+* effective[x] 1..1 MS
+* valueQuantity 1..1 MS
+* valueQuantity only Quantity
+* valueQuantity.value 1..1 MS
+* valueQuantity.unit = "%" (exactly)
+* valueQuantity.system 1..1 MS
+* valueQuantity.system = "http://unitsofmeasure.org" (exactly)
+* valueQuantity.code 1..1 MS
+* valueQuantity.code = #% (exactly)
+* bodySite 1..1 MS
+* bodySite.coding 1..1 MS
+* bodySite.coding.system 1..1 MS
+* bodySite.coding.system = "http://loinc.org" (exactly)
+* bodySite.coding.code 1..1 MS
+* bodySite.coding.code = #LP24860-9 (exactly)
+* bodySite.coding.display 1..1 MS
+* bodySite.coding.display = "Liver" (exactly)
+* bodySite.text ^short = "显示文本为'全肝'"

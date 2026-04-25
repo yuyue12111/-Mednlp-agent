@@ -1,0 +1,24 @@
+CodeSystem: Cnwqk225RadiotherapyCS
+Id: cnwqk225-radiotherapy-cs
+Title: "放射治疗代码系统"
+Description: "用于放射治疗操作的自定义代码系统。"
+* #radiotherapy "放射治疗" "使用高能量辐射治疗癌症的方法。"
+
+ValueSet: Cnwqk225RadiotherapyVS
+Id: cnwqk225-radiotherapy-vs
+Title: "放射治疗值集"
+Description: "包含放射治疗操作的值集，用于Procedure.code的约束。"
+* include codes from system Cnwqk225RadiotherapyCS
+
+Profile: Cnwqk225RadiotherapyProcedure
+Id: cnwqk225-radiotherapy-procedure
+Parent: Procedure
+Title: "放射治疗操作Profile"
+Description: "用于记录患者接受放射治疗的Profile，约束Procedure.code必须为放射治疗。"
+* code from Cnwqk225RadiotherapyVS (required)
+* code 1..1
+* status 1..1
+* status = #completed (exactly)
+* subject only Reference(Patient)
+* subject 1..1
+* performedDateTime 1..1

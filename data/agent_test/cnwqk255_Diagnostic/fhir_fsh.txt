@@ -1,0 +1,163 @@
+// 定义别名
+Alias: ICDo3 = http://localhost:3456/api/terminology/CodeSystem/icdo3
+Alias: ICD10 = http://localhost:3456/api/terminology/CodeSystem/icd10
+Alias: LNC = http://loinc.org
+Alias: UCUM = http://unitsofmeasure.org
+
+// 定义存在/缺席值集
+ValueSet: CnWqk255PresentAbsentVS
+Id: cnwqk255-present-absent-vs
+Title: "Present/Absent Value Set"
+Description:  "表示症状存在或不存在的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk255-present-absent-vs"
+* include codes from system CnWqk255PresentAbsentCS
+
+CodeSystem: CnWqk255PresentAbsentCS
+Id: cnwqk255-present-absent-cs
+Title: "Present/Absent Code System"
+Description:  "表示存在或不存在的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk255-present-absent-cs"
+* ^caseSensitive = true
+* ^content = #complete
+* #present "存在"
+* #absent "不存在"
+
+// 糖尿病诊断标准代码系统
+CodeSystem: CnWqk255T2dmDxCriteriaCS
+Id: cnwqk255-t2dm-dx-criteria-cs
+Title: "Type 2 Diabetes Diagnosis Criteria Code System (1999 WHO)"
+Description:  "用于描述符合1999年WHO 2型糖尿病诊断具体标准的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk255-t2dm-dx-criteria-cs"
+* ^caseSensitive = true
+* ^content = #complete
+* #random-glucose-meets-criteria "随机血糖符合诊断标准" "随机血糖≥11.1mmol/L并伴有症状"
+* #fasting-glucose-meets-criteria "空腹血糖符合诊断标准" "空腹血糖≥7.0mmol/L"
+* #ogtt-2h-meets-criteria "OGTT2小时血糖符合诊断标准" "OGTT 2小时血糖≥11.1mmol/L"
+* #symptoms-present "存在典型糖尿病症状" "存在多饮、多尿、多食、不明原因体重减轻等典型症状"
+
+// 糖尿病诊断结论代码系统
+CodeSystem: CnWqk255T2dmDxConclusionCS
+Id: cnwqk255-t2dm-dx-conclusion-cs
+Title: "Type 2 Diabetes Diagnosis Conclusion Code System"
+Description:  "用于描述2型糖尿病诊断结论状态的代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk255-t2dm-dx-conclusion-cs"
+* ^caseSensitive = true
+* ^content = #complete
+* #meets-who-1999-criteria "符合WHO(1999)2型糖尿病诊断标准" "根据WHO 1999年标准，符合2型糖尿病诊断"
+
+// 糖尿病诊断标准值集
+ValueSet: CnWqk255T2dmDxCriteriaVS
+Id: cnwqk255-t2dm-dx-criteria-vs
+Title: "Type 2 Diabetes Diagnosis Criteria Value Set (1999 WHO)"
+Description: "根据WHO 1999年标准，用于判断2型糖尿病的诊断依据值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk255-t2dm-dx-criteria-vs"
+* include codes from system CnWqk255T2dmDxCriteriaCS
+
+// 糖尿病诊断结论值集 - 使用单一绑定
+ValueSet: CnWqk255T2dmDxConclusionVS
+Id: cnwqk255-t2dm-dx-conclusion-vs
+Title: "Type 2 Diabetes Diagnosis Conclusion Value Set"
+Description: "2型糖尿病诊断结论值集，包含自定义结论代码和ICD-10编码。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk255-t2dm-dx-conclusion-vs"
+* include codes from system CnWqk255T2dmDxConclusionCS
+* include codes from system ICD10 where concept is-a #E11 "糖尿病"
+
+// 诊断标准符合性扩展
+Extension: DiagnosticCriteriaMeeting
+Id: cnwqk255-diagnostic-criteria-meeting
+Title: "Diagnostic Criteria Met"
+Description: "指示符合某项特定诊断标准。"
+* ^url = "http://localhost:3456/api/terminology/StructureDefinition/cnwqk255-diagnostic-criteria-meeting"
+* value[x] only CodeableConcept
+* valueCodeableConcept from CnWqk255T2dmDxCriteriaVS (required)
+
+// 诊断结论 Profile
+Profile: CnWqk255T2dmDiagnosis
+Id: cnwqk255-t2dm-diagnosis
+Title: "Diagnosis of Type 2 Diabetes Mellitus (WHO 1999 Criteria)"
+Description: "用于记录根据WHO 1999年标准得出的2型糖尿病诊断。"
+Parent: Condition
+* clinicalStatus 1.. MS
+* verificationStatus 1.. MS
+* category 1.. MS
+* code MS
+* code from CnWqk255T2dmDxConclusionVS (required) // 使用合并后的值集
+* subject 1.. MS
+* encounter MS
+* onsetDateTime MS
+* recordedDate MS
+* evidence MS
+* evidence.detail MS
+* extension contains DiagnosticCriteriaMeeting named meetsWho1999Criteria 0..* MS
+
+// 空腹血糖观察值 Profile
+Profile: CnWqk255FastingBloodGlucose
+Id: cnwqk255-fasting-blood-glucose
+Title: "Fasting Blood Glucose Observation (for Diabetes Diagnosis)"
+Description: "用于糖尿病诊断的空腹血糖观察值（禁食至少8小时）。"
+Parent: Observation
+* status 1.. MS
+* category 1.. MS
+* code MS
+* code = LNC#1558-6 "Fasting glucose [Mass/volume] in Serum or Plasma" // 使用LOINC代码
+* subject 1.. MS
+* effectiveDateTime 1.. MS
+* valueQuantity 1.. MS
+* valueQuantity.value 1.. MS
+* valueQuantity.unit = "mmol/L" 
+* valueQuantity.system = "http://unitsofmeasure.org" // 直接使用URI
+* valueQuantity.code = #mmol/L
+* interpretation 0..1 MS
+
+// 随机血糖观察值 Profile
+Profile: CnWqk255RandomBloodGlucose
+Id: cnwqk255-random-blood-glucose
+Title: "Random Blood Glucose Observation (for Diabetes Diagnosis)"
+Description: "用于糖尿病诊断的随机血糖观察值。"
+Parent: Observation
+* status 1.. MS
+* category 1.. MS
+* code MS
+* code = LNC#2339-0 "Glucose [Mass/volume] in Blood" // 使用LOINC代码
+* subject 1.. MS
+* effectiveDateTime 1.. MS
+* valueQuantity 1.. MS
+* valueQuantity.value 1.. MS
+* valueQuantity.unit = "mmol/L" 
+* valueQuantity.system = "http://unitsofmeasure.org"
+* valueQuantity.code = #mmol/L
+* interpretation 0..1 MS
+
+// OGTT 2小时血糖观察值 Profile
+Profile: CnWqk255OGTT2hBloodGlucose
+Id: cnwqk255-ogtt-2h-blood-glucose
+Title: "OGTT 2-hour Blood Glucose Observation (for Diabetes Diagnosis)"
+Description: "用于糖尿病诊断的OGTT 2小时血糖观察值。"
+Parent: Observation
+* status 1.. MS
+* category 1.. MS
+* code MS
+* code = LNC#15074-8 "Glucose [Mass/volume] in Serum or Plasma 2 hours post dose glucose" // 使用LOINC代码
+* subject 1.. MS
+* effectiveDateTime 1.. MS
+* valueQuantity 1.. MS
+* valueQuantity.value 1.. MS
+* valueQuantity.unit = "mmol/L" 
+* valueQuantity.system = "http://unitsofmeasure.org"
+* valueQuantity.code = #mmol/L
+* interpretation 0..1 MS
+
+// 多饮症状 Profile
+Profile: CnWqk255PolydipsiaSymptom
+Id: cnwqk255-polydipsia-symptom
+Title: "Polydipsia (Excessive Thirst) Symptom Assessment"
+Description: "用于评估多饮（烦渴）症状。"
+Parent: Observation
+* status 1.. MS
+* category 1.. MS
+* code MS
+* code = LNC#86980-0 "Presence of polydipsia" // 使用LOINC代码
+* subject 1.. MS
+* effectiveDateTime 1.. MS
+* valueCodeableConcept 1.. MS
+* valueCodeableConcept from CnWqk255PresentAbsentVS (required)

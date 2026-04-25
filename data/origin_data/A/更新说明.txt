@@ -1,0 +1,6 @@
+==========
+10月23日数据更新说明
+
+1）为了促进测试数据代码生成，本次更新添加了文件"Test A.xlsx"的FHIR_SERVICE_CODE列。选手需要生成NLP_CODE列
+
+2）为了防止选手因文件格式错误而导致评测报错，本次更新添加了文件“test_A_message_bundle.json”。这是评估代码的输入文件。选手可以1）将该文件里的entry.resource.source.name的值设置为团队名称；2）选手需要将生成的NLP_CODE压缩，并填充为entry.resource.content.data的值。

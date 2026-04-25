@@ -1,0 +1,45 @@
+协助我完成一个医学NLP代码自动生成测评任务。工作目录在 agent_train下，为任务训练集数据，目前只需关注此目录下文件即可。该目录下文件介绍如下：
+    1、mission.txt文件介绍了此任务的详细背景资料和要求。
+    2、其余每个文件夹命名方式为 "编号id+label"，编号 id 格式为“cnwqk+数字”。每个子文件夹对应一个子问题。
+    3、子文件夹下每个目录包含以下文件：
+        - question.txt  介绍了本目录对应的子问题
+        - fhir_fsh.txt 包含FHIR标准中的FSH（FHIR Shorthand）代码，用于定义临床问题。
+        - service.py 调用FHIR service API查询符合标准的患者。里面包含了很多相关的 API 信息。
+        - nlp.py 需要参赛选手生成的NLP代码，其中必须包含以下的类：
+        class FHIRResourceBundleGenerator:
+            def __init__(self, fhir_api_base: str):
+                ……
+            def parse_clinical_text_to_fhir_bundle(
+                self, 
+                patient_id: str, 
+                case_reports: List[Dict[str, str]], 
+                ai_algorithm_type: str = "nlp"
+                ) -> Dict[str, Any]:
+请你阅读该目录下相关所有文件，理解该任务。后续你需要根据question.txt 、fhir_fsh.txt、service.py帮助我生成对应的nlp代码。
+来从中文医疗文档中提取与问题筛选条件相关的信息来生成符合FHIR标准的Consent资源Bundle。
+现在还不需要生成任何文件，若你已理解任务，只需要回复“ok，我已经理解”，其他什么都不要做。
+
+
+=========================================================================================================================================================================
+#现在，关注 agent_test目录，为该目录下不包含transformer_nlp.py的目录对应的问题生成transformer_nlp.py代码，
+现在，关注 agent_test目录，为cnwqk925_Age目录对应的问题生成transformer_nlp.py代码，最终生成的 bundle 中的 entry.text.div中不要只是填充原始临床报告text，而是将筛选后与问题关系最强的部分填入其中。
+要求transformer_nlp.py中parse_clinical_text_to_fhir_bundle函数中涉及病人病历语义检测部分使用transformers.BertTokenizer配合基于规则的匹配实现，并根据BERT置信度来提取与问题筛选条件相关的信息，参考agent_test/cnwqk295_SmokingStatus/transformer_nlp.py中的实现。
+并在代码末尾使用下列标准格式编写测试代码：
+if __name__ == "__main__":
+    # 示例测试
+    generator = FHIRResourceBundleGenerator(fhir_api_base)
+    # 测试用例
+    test_case_reports = [
+        ...
+        ...
+    ]
+    
+    patient_id = "test-patient-123"
+    
+    # 生成FHIR Bundle
+    bundle = generator.parse_clinical_text_to_fhir_bundle(patient_id, test_case_reports)
+    
+    # 打印结果
+    ...
+    ...
+    print("\n测试完成！")

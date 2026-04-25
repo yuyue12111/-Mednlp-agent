@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医学NLP代码自动生成Agent - 苹果风格演示</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 苹果风格设计系统 */
+        :root {
+            --apple-gray-1: #f5f5f7;
+            --apple-gray-2: #e5e5e7;
+            --apple-gray-3: #d2d2d7;
+            --apple-gray-4: #8e8e93;
+            --apple-gray-5: #636366;
+            --apple-gray-6: #48484a;
+            --apple-gray-7: #3a3a3c;
+            --apple-gray-8: #2c2c2e;
+            --apple-gray-9: #1d1d1f;
+            --apple-blue: #007aff;
+            --apple-green: #34c759;
+            --apple-indigo: #5856d6;
+            --apple-red: #ff3b30;
+            
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f5f7 0%, #e5e5e7 100%);
+            color: var(--apple-gray-9);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: var(--spacing-xl);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-lg) 0;
+            margin-bottom: var(--spacing-xl);
+            border-bottom: 1px solid var(--apple-gray-2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--apple-blue), var(--apple-indigo));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--apple-gray-9), var(--apple-gray-7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-text p {
+            font-size: 14px;
+            color: var(--apple-gray-5);
+            margin-top: 2px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--apple-green);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--apple-gray-2);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--apple-gray-9);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .card-title i {
+            color: var(--apple-blue);
+        }
+        
+        .input-group {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--apple-gray-6);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: var(--spacing-md);
+            font-size: 16px;
+            border: 2px solid var(--apple-gray-2);
+            border-radius: var(--radius-md);
+            background: white;
+            transition: all var(--transition-fast);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--apple-blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+        
+        .input-field.textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md) var(--spacing-lg);
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--apple-blue), var(--apple-indigo));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--apple-green), #2dbb5f);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(52, 199, 89, 0.3);
+        }
+        
+        .example-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+        
+        .example-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--apple-gray-1);
+            border: 1px solid var(--apple-gray-2);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            color: var(--apple-gray-7);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .example-btn:hover {
+            background: var(--apple-gray-2);
+            color: var(--apple-blue);
+            border-color: var(--apple-blue);
+        }
+        
+        .code-editor {
+            position: relative;
+            background: var(--apple-gray-9);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--apple-gray-8);
+            border-bottom: 1px solid var(--apple-gray-7);
+        }
+        
+        .code-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--apple-gray-3);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .code-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .code-content {
+            padding: var(--spacing-lg);
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--apple-gray-3);
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--apple-gray-9);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .workflow {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .workflow::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--apple-gray-2);
+            z-index: 1;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--apple-gray-1);
+            border: 2px solid var(--apple-gray-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-sm);
+            transition: all var(--transition-normal);
+        }
+        
+        .step.active .step-circle {
+            background: var(--apple-blue);
+            border-color: var(--apple-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .step.completed .step-circle {
+            background: var(--apple-green);
+            border-color: var(--apple-green);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--apple-gray-6);
+        }
+        
+        .step.active .step-label {
+            color: var(--apple-blue);
+            font-weight: 600;
+        }
+        
+        .step.completed .step-label {
+            color: var(--apple-green);
+        }
+        
+        .result-item {
+            background: var(--apple-gray-1);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            border-left: 4px solid var(--apple-blue);
+        }
+        
+        .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--apple-gray-9);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .result-content {
+            font-size: 14px;
+            color: var(--apple-gray-6);
+            line-height: 1.5;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: var(--spacing-xl);
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--apple-gray-2);
+            border-top-color: var(--apple-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--spacing-md);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            transform: translateX(120%);
+            transition: transform var(--transition-normal);
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left: 4px solid var(--apple-green);
+        }
+        
+        .notification.error {
+            border-left: 4px solid var(--apple-red);
+        }
+        
+        .notification.info {
+            border-left: 4px solid var(--apple-blue);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>医学NLP代码自动生成Agent</h1>
+                    <p>基于大语言模型的临床筛选条件自动代码生成系统</p>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>系统运行中</span>
+            </div>
+        </header>
+
+        <!-- 工作流程 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>自动化工作流程</span>
+                </div>
+            </div>
+            <div class="workflow">
+                <div class="step active" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">输入筛选条件</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">生成NLP代码</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">VSCode中打开</div>
+                </div>
+                <div class="step" id="step4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">执行代码</div>
+                </div>
+                <div class="step" id="step5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">生成FHIR Bundle</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-comment-medical"></i>
+                    <span>临床筛选条件输入</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">自然语言描述（如"年龄＜75岁"）</label>
+                <input type="text" class="input-field" id="clinicalQuery" placeholder="请输入临床筛选条件，例如：年龄＜75岁">
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">快速示例</label>
+                <div class="example-buttons">
+                    <button class="example-btn" data-example="年龄＜75岁">年龄＜75岁</button>
+                    <button class="example-btn" data-example="每日吸烟＞5支">每日吸烟＞5支</button>
+                    <button class="example-btn" data-example="血压＞140/90mmHg">血压＞140/90mmHg</button>
+                    <button class="example-btn" data-example="BMI＞30">BMI＞30</button>
+                    <button class="example-btn" data-example="性别：男性">性别：男性</button>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">模拟EMR数据（JSON格式）</label>
+                <textarea class="input-field textarea" id="emrData" placeholder="可输入或使用默认EMR数据">[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年入院。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "

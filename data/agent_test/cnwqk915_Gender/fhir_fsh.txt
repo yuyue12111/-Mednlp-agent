@@ -1,0 +1,8 @@
+// ResearchSubject Profile with reference to constrained Patient Profile
+Profile: Cnwqk915ResearchSubjectProfile
+Parent: ResearchSubject
+Id: cnwqk915-ResearchSubjectProfile
+Title: "Research Subject Profile with Patient Reference"
+Description: "此Profile确保ResearchSubject必须引用符合Cnwqk915PatientProfile的Patient资源，以便后续查询患者性别信息。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk915-ResearchSubjectProfile"
+* individual 1..1

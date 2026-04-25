@@ -1,0 +1,76 @@
+任务名称：医学NLP代码自动生成测评
+任务数据集
+1. 临床试验入组/出组筛选标准问题
+来源：中国临床试验注册中心的注册试验。
+
+结构：19类别，共 51条筛选标准，51位患者（50个案报道+1病历专病摘要）。
+
+类别	数量	类别	数量
+年龄（Age）	2	护理（Nursing）	2
+酒精摄入（Alcohol Consumer）	1	器官与组织状态（Organ or Tissue Statu）	3
+知情同意(Consent)	1	风险评估	1
+设备（Device）	1	体征	1
+诊断（Diagnostic）	6	吸烟状态	3
+疾病（Disease）	2	症状	4
+就诊（Encounter）	1	治疗或手术	7
+性别（Gender）	3	肿瘤状态（Neoplasm Status）	5
+实验室检查（Laboratory Examinations）	6	多类别（Multiple）	1
+非肿瘤疾病分期（None-Neoplasm Stage）	1	/	/
+筛选标准样例：
+
+{id}	{label}	{question_text}
+s7890	Age	年龄18-80周岁
+s10360	Gender	性别：不限
+以下是数据集中每个列名的含义：
+
+index：表示数据集中每条筛选标准文本的原始索引。
+json：存储为JSON格式的筛选标准数据，在这里仅需要使用其中的中文文本。
+id：筛选标准的原始索引。
+label：筛选标准文本的分类信息。
+question：筛选标准文本。
+deepquery_id：关联到查询系统的唯一ID。
+FHIR_FSH：包含FHIR标准中的FSH（FHIR Shorthand）代码，用于定义临床问题。
+NLP_CODE：这列是需要参赛团队生成的自然语言处理的代码，用于解析原始数据生成对应FHIR Profile的FHIR resources。
+FHIR_SERVICE_CODE：这列是调用FHIR service API查询符合标准的患者。
+positive_doc_patient_index：匹配到的患者ID。
+2. 筛选标准文本的FSH 定义
+不是所有筛选标准文本都有FSH定义（FHIR 扩展）。如果没有，就是用FHIR core标准可以回答，如果有就是需要扩展才能回答。在项目release之初，我们会release所有问题的FSH定义。局限于发布的样本数量，并不是每一个FSH对应的问题，有阳性结果。
+FHIR profile的定义和构建是一个动态地不断调整的过程。因此，在问题所对应FSH定义在最终评测阶段的最终版本为依据。
+
+3. 医疗文档
+我们从中华案例成果数据库采集的个案报道作为患者数据源。通过人工标注，将原文切分成不同主题。最终的输入主题的列表（模拟电子病历数据）。每一个主题有如下信息：其中只有end_datetime是可选的。这些数据作为候选患者列表，共计51条。
+
+下面是某个患者数据中，主诉主题的一个样例：
+
+{
+"end_datetime": "",
+"text": "在例行体检中发现肝脏存在包块。",
+"timestamp": "2023-09-08T23:02",
+"topic": "主诉"
+}
+数据：
+数据按照筛选标准进行拆分，共分为训练集，测试集A榜， 测试集B榜3个数据集，分别包含17个筛选标准。患者数据均为51个。
+
+任务要求
+1. FHIR Bundle 生成
+输入：测评组织者给出的临床筛选标准文本，及其FHIR FSH的定义
+
+输出：一个Python代码，代码中必须有以下的类，以及初始函数和解析函数 （具体可参照训练数据，经过BASE64压缩）
+
+class FHIRResourceBundleGenerator:
+    def __init__(self, fhir_api_base: str):
+        ……
+    def parse_clinical_text_to_fhir_bundle(
+        self, 
+        patient_id: str, 
+        case_reports: List[Dict[str, str]], 
+        ai_algorithm_type: str = "nlp"
+        ) -> Dict[str, Any]:
+注意：
+参赛者需要解析临床文本并生成FHIR Bundle。
+
+2. 算法准确性评估
+主办方会按照3个步骤进行评价：1）运行NLP算法代码；2）运行FHIR service API来查询数据库； 3）针对查询的结果，依据金标准，判定结果。
+
+3. 输入输出样例：
+文末的附录提供了临床问题，FHIR FSH定义，NLP算法代码以及FHIR service的查询代码的样例。

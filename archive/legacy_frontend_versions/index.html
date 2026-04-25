@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医学NLP代码自动生成系统 - 演示界面</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #10b981;
+            --secondary-dark: #059669;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--gray-800);
+            background-color: var(--gray-50);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .demo-badge {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .input-group textarea,
+        .input-group select,
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-group textarea:focus,
+        .input-group select:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray-300);
+        }
+
+        .btn-success {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: var(--secondary-dark);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .examples {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .example-btn {
+            padding: 0.75rem;
+            background-color: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .example-btn:hover {
+            background-color: var(--gray-200);
+            border-color: var(--gray-300);
+        }
+
+        .code-container {
+            background-color: var(--gray-900);
+            color: var(--gray-100);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .code-header {
+            background-color: var(--gray-800);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .copy-btn:hover {
+            color: white;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .code-content pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .result-container {
+            margin-top: 1.5rem;
+        }
+
+        .result-item {
+            background-color: var(--gray-50);
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .result-item.success {
+            border-left-color: var(--secondary-color);
+        }
+
+        .result-item.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .result-item.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-content {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .workflow {
+            grid-column: 1 / -1;
+            margin-top: 2rem;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background-color: var(--gray-300);
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            background-color: white;
+            border: 2px solid var(--gray-300);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+            font-weight: 600;
+            color: var(--gray-500);
+        }
+
+        .step.active .step-circle {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            color: white;
+        }
+
+        .step-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .step-desc {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+        }
+
+        footer {
+            background-color: var(--gray-800);
+            color: var(--gray-300);
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--gray-400);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--gray-200);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .highlight {
+            background-color: rgba(37, 99, 235, 0.1);
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>医学NLP代码自动生成系统</h1>
+                        <p>基于大语言模型的医学病历结构化提取逻辑自动生成</p>
+                    </div>
+                </div>
+                <div class="demo-badge">
+                    <i class="fas fa-laptop-code"></i> 演示版本
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main>
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-keyboard card-icon"></i> 输入临床筛选标准</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="clinicalQuery">自然语言描述（临床筛选标准）</label>
+                        <textarea id="clinicalQuery" placeholder="例如：年龄＜75岁，每日吸烟>5支，血压>140/90mmHg等">年龄＜75岁</textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>快速示例</label>
+                        <div class="examples">
+                            <div class="example-btn" data-example="年龄＜75岁">年龄＜75岁</div>
+                            <div class="example-btn" data-example="每日吸烟>5支">每日吸烟>5支</div>
+                            <div class="example-btn" data-example="血压>140/90mmHg">血压>140/90mmHg</div>
+                            <div class="example-btn" data-example="糖尿病史>5年">糖尿病史>5年</div>
+                            <div class="example-btn" data-example="BMI>30">BMI>30</div>
+                            <div class="example-btn" data-example="性别：男性">性别：男性</div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="emrData">模拟电子病历数据（JSON格式）</label>
+                        <textarea id="emrData" placeholder="输入或使用默认的模拟EMR数据">[
+  {
+    "text": "患者男性，65岁，因反复咳嗽、咳痰10年，加重伴气促1周入院。患者有吸烟史40年，每天20支。",
+    "timestamp": "2023-10-15T08:30:00Z",
+    "topic": "主诉"
+  },
+  {
+    "text": "患者基本信息：年龄68岁，性别男，身高175cm，体重70kg。出生日期：1955年3月15日。",
+    "timestamp": "2023-10-15T09:00:00Z",
+    "topic": "基本信息"
+  },
+  {
+    "text": "现病史：患者10年前无明显诱因出现咳嗽、咳痰，每年冬季加重。5年前诊断为慢性阻塞性肺疾病。",
+    "timestamp": "2023-10-15T10:00:00Z",
+    "topic": "现病史"
+  },
+  {
+    "text": "患者年龄80岁，有高血压病史20年，糖尿病史15年。",
+    "timestamp": "2023-10-15T11:00:00Z",
+    "topic": "既往史"
+  }
+]</textarea>
+                    </div>
+                    
+                    <button id="generateBtn" class="btn btn-primary btn-full">
+                        <i class="fas fa-cogs"></i> 生成NLP解析代码
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-code card-icon"></i> 生成的Python代码</h2>
+                </div>
+                <div class="card-body">
+                    <div class="loading" id="codeLoading">
+                        <div class="spinner"></div>
+                        <p>正在生成NLP解析代码...</p>
+                    </div>
+                    
+                    <div class="code-container" id="codeOutput" style="display: none;">
+                        <div class="code-header">
+                            <div class="code-title">transformer_nlp.py</div>
+                            <button class="copy-btn" id="copyCodeBtn">
+                                <i class="far fa-copy"></i> 复制代码
+                            </button>
+                        </div>
+                        <div class="code-content">
+                            <pre id="generatedCode">点击"生成NLP解析代码"按钮查看生成的代码</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="result-container" id="resultOutput" style="display: none;">
+                        <div class="result-item success">
+                            <div class="result-title">
+                                <i class="fas fa-check-circle"></i>
+                                <span>代码生成成功</span>
+                            </div>
+                            <div class="result-content">
+                                已成功生成针对"年龄＜75岁"筛选条件的NLP解析代码。代码包含BERT模型集成、年龄提取规则和FHIR资源生成逻辑。
+                            </div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-title">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>分析结果</span>
+                            </div>
+                            <div class="result-content">
+                                从4份病历中提取到3个年龄信息：65岁、68岁、80岁。其中2份病历符合筛选条件（年龄＜75岁）。
+                            </div>
+                        </div>
+                        
+                        <div class="result-item warning">
+                            <div class="result-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>注意事项</span>
+                            </div>
+                            <div class="result-content">
+                                演示版本使用模拟数据生成。实际部署需要连接真实的FHIR服务器和EMR系统。
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="executeBtn" class="btn btn-success btn-full" style="margin-top: 1rem; display: none;">
+                        <i class="fas fa-play"></i> 执行代码并生成FHIR Bundle
+                    </button>
+                </div>
+            </div>
+        </main>
+        
+        <div class="workflow card">
+            <div class="card-header">
+                <h2><i class="fas fa-project-diagram card-icon"></i> 系统工作流程</h2>
+            </div>
+            <div class="card-body">
+                <div class="workflow-steps">
+                    <div class="step completed">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">输入临床标准</div>
+                        <div class="step-desc">自然语言描述</div>
+                    </div>
+                    <div class="step active">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">生成NLP代码</div>
+                        <div class="step-desc">Python解析逻辑</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">解析EMR数据</div>
+                        <div class="step-desc">提取医学语义</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">生成FHIR Bundle</div>
+                        <div class="step-desc">HL7标准资源</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">结果展示</div>
+                        <div class="step-desc">可视化分析</div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>系统特点</label>
+                    <div class="examples">
+                        <div class="example-btn" style="background-color: rgba(37, 99, 235, 0.1);">
+                            <i class="fas fa-shield-alt"></i> 本地沙盒安全
+                        </div>
+                        <div class="example-btn" style="background-color: rgba(16, 185, 129, 0.1);">
+                            <i class="fas fa-robot"></i> AI自动生成
+                        </div>
+                        <div class="example-btn" style="background-color: rgba(245, 158, 11, 0.1);">
+                            <i class="fas fa-file-medical"></i> HL7 FHIR标准
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="copyright">
+                    <p>© 2024 医学NLP代码自动生成系统 - 毕业设计演示</p>
+                    <p>设计并实现一套基于大语言模型（LLM）的医学病历结构化提取逻辑自动生成系统</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fab fa-github"></i> GitHub</a>
+                    <a href="#"><i class="fas fa-book"></i> 文档</a>
+                    <a href="#"><i class="fas fa-question-circle"></i> 帮助</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="app.js"></script>
+</body>
+</html>

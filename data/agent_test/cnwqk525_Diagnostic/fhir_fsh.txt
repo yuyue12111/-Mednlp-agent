@@ -1,0 +1,52 @@
+// 自定义诊断类别代码系统
+CodeSystem: Cnwqk525DiagnosisCategoryCodes
+Id: Cnwqk525DiagnosisCategoryCodes
+Title: "Diagnosis Category Codes"
+Description: "自定义诊断类别代码系统，用于表示诊断的时机或类型。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk525-diagnosis-category-codes"
+* ^status = #active
+* ^content = #complete
+* #preoperative-diagnosis "术前诊断" "手术前进行的诊断。"
+
+// 术前诊断类别值集
+ValueSet: Cnwqk525PreoperativeDiagnosisCategory
+Id: Cnwqk525PreoperativeDiagnosisCategory
+Title: "Preoperative Diagnosis Category ValueSet"
+Description: "用于表示术前诊断类别的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk525-preoperative-diagnosis-category"
+* ^status = #active
+* include codes from system Cnwqk525DiagnosisCategoryCodes where code = #preoperative-diagnosis
+
+// 食管癌诊断代码值集
+ValueSet: Cnwqk525EsophagealCancerCodes
+Id: Cnwqk525EsophagealCancerCodes
+Title: "Esophageal Cancer Codes ValueSet"
+Description: "包含ICD-10和ICD-O-3中食管癌编码的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk525-esophageal-cancer-codes"
+* ^status = #active
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where code = #C15.2
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icd10 where code = #C15.5
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where code = #C15.2
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where code = #C15.5
+
+// 食管身体部位代码值集
+ValueSet: Cnwqk525EsophagealBodySiteCodes
+Id: Cnwqk525EsophagealBodySiteCodes
+Title: "Esophageal Body Site Codes ValueSet"
+Description: "包含ICD-O-3中食管中下段拓扑编码的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk525-esophageal-body-site-codes"
+* ^status = #active
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where code = #C15.2
+* include codes from system http://localhost:3456/api/terminology/CodeSystem/icdo3 where code = #C15.5
+
+// 食管癌术前诊断Profile
+Profile: Cnwqk525EsophagealCancerPreopDiagnosis
+Id: Cnwqk525EsophagealCancerPreopDiagnosis
+Parent: Condition
+Title: "Esophageal Cancer Preoperative Diagnosis Profile"
+Description: "用于表示术前诊断中下段食管癌的Profile。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk525-esophageal-cancer-preop-diagnosis"
+* category 1..* MS
+* category from Cnwqk525PreoperativeDiagnosisCategory (required)
+* code from Cnwqk525EsophagealCancerCodes (required)
+* bodySite from Cnwqk525EsophagealBodySiteCodes (required)

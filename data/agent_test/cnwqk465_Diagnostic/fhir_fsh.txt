@@ -1,0 +1,94 @@
+// 定义别名用于ICD-10系统
+Alias: ICD10 = http://localhost:3456/api/terminology/CodeSystem/icd10
+
+// 自定义肾活检程序CodeSystem
+CodeSystem: RenalBiopsyProcedureCodeSystem
+Id: cnwqk465-RenalBiopsyProcedureCodeSystem
+Title: "Renal Biopsy Procedure Code System"
+Description: "Code system for renal biopsy procedure."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk465-RenalBiopsyProcedureCodeSystem"
+* ^content = #complete
+* #renal-biopsy "肾活检" "肾活检程序"
+
+// 完整的自身免疫相关肾病CodeSystem
+CodeSystem: AutoimmuneNephropathyCodeSystem
+Id: cnwqk465-AutoimmuneNephropathyCodeSystem
+Title: "Autoimmune Nephropathy Code System"
+Description: "Comprehensive code system for autoimmune nephropathy diagnoses including all relevant types."
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk465-AutoimmuneNephropathyCodeSystem"
+* ^content = #complete
+
+// 问题中明确提到的疾病类型
+* #primary-membranous-nephropathy "原发性膜性肾病" "原发性膜性肾病"
+* #anca-associated-vasculitis "ANCA相关血管炎" "ANCA相关血管炎"
+* #lupus-nephritis "狼疮性肾炎" "狼疮性肾炎"
+* #iga-nephropathy "IgA肾病" "IgA肾病"
+
+// 其他常见的自身免疫相关肾病
+* #minimal-change-disease "微小病变肾病" "微小病变肾病"
+* #focal-segmental-glomerulosclerosis "局灶节段性肾小球硬化" "局灶节段性肾小球硬化"
+* #membranoproliferative-glomerulonephritis "膜增生性肾小球肾炎" "膜增生性肾小球肾炎"
+* #crescentic-glomerulonephritis "新月体性肾小球肾炎" "新月体性肾小球肾炎"
+* #anti-gbm-disease "抗GBM病" "抗肾小球基底膜病"
+* #cryoglobulinemic-vasculitis "冷球蛋白血症性血管炎" "冷球蛋白血症性血管炎"
+* #henoch-schonlein-purpura-nephritis "过敏性紫癜肾炎" "过敏性紫癜肾炎"
+* #fibrillary-glomerulonephritis "纤维样肾小球肾炎" "纤维样肾小球肾炎"
+* #immunotactoid-glomerulopathy "免疫触须样肾小球病" "免疫触须样肾小球病"
+* #c3-glomerulopathy "C3肾小球病" "C3肾小球病"
+* #dense-deposit-disease "致密物沉积病" "致密物沉积病"
+* #thrombotic-microangiopathy "血栓性微血管病" "血栓性微血管病"
+* #sarcoidosis-nephritis "结节病肾炎" "结节病肾炎"
+* #sjogren-syndrome-nephritis "干燥综合征肾炎" "干燥综合征肾炎"
+* #rheumatoid-arthritis-nephritis "类风湿关节炎肾炎" "类风湿关节炎肾炎"
+* #mixed-connective-tissue-disease-nephritis "混合性结缔组织病肾炎" "混合性结缔组织病肾炎"
+* #goodpasture-syndrome "肺出血肾炎综合征" "肺出血肾炎综合征"
+* #amyloidosis "淀粉样变性" "淀粉样变性"
+* #light-chain-deposition-disease "轻链沉积病" "轻链沉积病"
+* #heavy-chain-deposition-disease "重链沉积病" "重链沉积病"
+* #fibrinogen-nephropathy "纤维蛋白原肾病" "纤维蛋白原肾病"
+* #collagenofibrotic-glomerulopathy "胶原纤维性肾小球病" "胶原纤维性肾小球病"
+* #nail-patella-syndrome "指甲-髌骨综合征" "指甲-髌骨综合征"
+
+// 肾活检程序ValueSet
+ValueSet: RenalBiopsyProcedureValueSet
+Id: cnwqk465-RenalBiopsyProcedureValueSet
+Title: "Renal Biopsy Procedure Value Set"
+Description: "Value set for renal biopsy procedure."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk465-RenalBiopsyProcedureValueSet"
+* include codes from system RenalBiopsyProcedureCodeSystem
+
+// 自身免疫肾病诊断ValueSet（使用自定义编码）
+ValueSet: AutoimmuneNephropathyValueSet
+Id: cnwqk465-AutoimmuneNephropathyValueSet
+Title: "Autoimmune Nephropathy Value Set"
+Description: "Comprehensive value set for autoimmune nephropathy diagnoses including all relevant types."
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk465-AutoimmuneNephropathyValueSet"
+* include codes from system AutoimmuneNephropathyCodeSystem
+
+// 肾活检程序Profile
+Profile: RenalBiopsyProcedureProfile
+Parent: Procedure
+Id: cnwqk465-RenalBiopsyProcedureProfile
+Title: "Renal Biopsy Procedure Profile"
+Description: "Profile for Procedure resource representing renal biopsy."
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk465-RenalBiopsyProcedureProfile"
+* code 1..1 MS
+* code from RenalBiopsyProcedureValueSet (required)
+
+// 自身免疫肾病条件Profile
+Profile: AutoimmuneNephropathyConditionProfile
+Parent: Condition
+Id: cnwqk465-AutoimmuneNephropathyConditionProfile
+Title: "Autoimmune Nephropathy Condition Profile"
+Description: "Profile for Condition resource representing autoimmune nephropathy diagnosed by renal biopsy."
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk465-AutoimmuneNephropathyConditionProfile"
+* code 1..1 MS
+* code from AutoimmuneNephropathyValueSet (required)
+* verificationStatus 1..1 MS
+* category 1..* MS
+* subject 1..1 MS
+* clinicalStatus 1..1 MS
+* onset[x] 0..1 MS
+* abatement[x] 0..1 MS
+* bodySite 0..* MS
+* note 0..* MS

@@ -1,0 +1,57 @@
+// 定义实验室测试的CodeSystem
+CodeSystem: Cnwqk625LaboratoryTestsCS
+Id: cnwqk625-laboratory-tests-cs
+Title: "实验室测试代码系统"
+Description: "用于总胆红素、ALT和AST测试的自定义代码系统。"
+* ^url = "http://localhost:3456/api/terminology/CodeSystem/cnwqk625-laboratory-tests-cs"
+* ^content = #complete
+* ^caseSensitive = true
+
+* #total_bilirubin "总胆红素" "血清总胆红素"
+* #total_bilirubin ^designation[0].language = #zh
+* #total_bilirubin ^designation[0].value = "总胆红素"
+* #total_bilirubin ^designation[1].language = #en
+* #total_bilirubin ^designation[1].value = "Total bilirubin"
+* #total_bilirubin ^property[0].code = #loinc
+* #total_bilirubin ^property[0].valueCode = #1975-2
+
+* #alt "丙氨酸氨基转移酶" "丙氨酸氨基转移酶"
+* #alt ^designation[0].language = #zh
+* #alt ^designation[0].value = "丙氨酸氨基转移酶"
+* #alt ^designation[1].language = #en
+* #alt ^designation[1].value = "Alanine aminotransferase"
+* #alt ^property[0].code = #loinc
+* #alt ^property[0].valueCode = #1742-6
+
+* #ast "天冬氨酸氨基转移酶" "天冬氨酸氨基转移酶"
+* #ast ^designation[0].language = #zh
+* #ast ^designation[0].value = "天冬氨酸氨基转移酶"
+* #ast ^designation[1].language = #en
+* #ast ^designation[1].value = "Aspartate aminotransferase"
+* #ast ^property[0].code = #loinc
+* #ast ^property[0].valueCode = #1920-8
+
+// 定义ValueSet，包含总胆红素、ALT和AST
+ValueSet: Cnwqk625LiverFunctionTestsVS
+Id: cnwqk625-liver-function-tests-vs
+Title: "肝功能测试值集"
+Description: "包含总胆红素、ALT和AST测试的值集。"
+* ^url = "http://localhost:3456/api/terminology/ValueSet/cnwqk625-liver-function-tests-vs"
+* include codes from system Cnwqk625LaboratoryTestsCS
+
+// 定义Observation Profile
+Profile: Cnwqk625LiverFunctionTests
+Parent: Observation
+Id: cnwqk625-liver-function-tests
+Title: "肝功能测试Profile"
+Description: "用于肝功能测试的Profile，要求总胆红素、ALT或AST的测试值，并包含正常范围参考。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk625-liver-function-tests"
+* code from Cnwqk625LiverFunctionTestsVS (required)
+* valueQuantity 1..1
+* referenceRange 1..*
+* referenceRange ^slicing.discriminator.type = #pattern
+* referenceRange ^slicing.discriminator.path = "type"
+* referenceRange ^slicing.rules = #open
+* referenceRange contains normal 1..1
+* referenceRange[normal].type = http://hl7.org/fhir/referencerange-meaning#normal
+* referenceRange[normal].high 1..1

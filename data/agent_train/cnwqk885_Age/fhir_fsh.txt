@@ -1,0 +1,24 @@
+// 定义年龄范围扩展
+Extension: Cnwqk885AgeRangeExtension
+Id: cnwqk885-age-range-extension
+Title: "年龄范围扩展"
+Description: "用于表示年龄范围的扩展，单位为年。"
+* ^url = "http://localhost:3456/api/terminology/Extension/cnwqk885-age-range-extension"
+* value[x] only Range
+* valueRange.low MS
+* valueRange.high MS
+* valueRange.low.unit = "年"
+* valueRange.low.system = "http://unitsofmeasure.org"
+* valueRange.low.code = #a
+* valueRange.high.unit = "年"
+* valueRange.high.system = "http://unitsofmeasure.org"
+* valueRange.high.code = #a
+
+// 定义ResearchSubject的Profile，包含年龄范围扩展
+Profile: Cnwqk885ResearchSubjectAgeRange
+Parent: ResearchSubject
+Id: cnwqk885-researchsubject-agerange
+Title: "研究受试者年龄范围配置文件"
+Description: "用于表示研究受试者的年龄范围条件，年龄范围为18-80岁。"
+* ^url = "http://localhost:3456/api/terminology/Profile/cnwqk885-researchsubject-agerange"
+* extension contains Cnwqk885AgeRangeExtension named ageRange 0..1 MS
